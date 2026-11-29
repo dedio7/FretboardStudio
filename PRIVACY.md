@@ -45,9 +45,11 @@ L'app non integra:
 
 ## 5. Dati salvati sul dispositivo
 
-L'app **non salva dati in modo permanente**. Le selezioni correnti, le impostazioni e lo stato del metronomo restano in memoria solo per la durata della sessione e vengono perse alla chiusura dell'applicazione.
+L'app salva sul dispositivo **solo i preset di accordi creati o modificati dall'utente**, utilizzando le `SharedPreferences` private dell'applicazione (`fretboard_presets_prefs`). Questi dati restano esclusivamente sul dispositivo e non vengono inviati a server né condivisi con terze parti.
 
-Il backup automatico di Android e il trasferimento dispositivo-dispositivo sono esclusi tramite regole dedicate (`backup_rules.xml` e `data_extraction_rules.xml`): nessun dato dell'app viene incluso in backup cloud o trasferimenti.
+Le altre selezioni correnti — scala, tonalità, accordo, metronomo, tema e lingua — restano in memoria per la durata della sessione e non vengono persistite.
+
+Il backup automatico di Android e il trasferimento dispositivo-dispositivo sono esclusi tramite regole dedicate (`backup_rules.xml` e `data_extraction_rules.xml`): i preset non vengono inclusi in backup cloud o trasferimenti. L'utente può eliminare i propri preset dall'interfaccia dell'app; disinstallando l'app, i dati vengono rimossi dal dispositivo.
 
 ## 6. Autorizzazioni Android
 
@@ -118,9 +120,11 @@ The app does not include:
 
 ## 5. Data stored on the device
 
-The app **does not store data permanently**. Current selections, settings and metronome state are kept in memory for the current session only and are lost when the app is closed.
+The app stores on the device **only the chord presets created or edited by the user**, using the app's private `SharedPreferences` (`fretboard_presets_prefs`). This data stays on the device only and is never sent to a server or shared with third parties.
 
-Android Auto Backup and device-to-device transfer are disabled through dedicated rules (`backup_rules.xml` and `data_extraction_rules.xml`): no app data is included in cloud backups or transfers.
+Other current selections — scale, key, chord, metronome, theme and language — are kept in memory for the current session and are not persisted.
+
+Android Auto Backup and device-to-device transfer are disabled through dedicated rules (`backup_rules.xml` and `data_extraction_rules.xml`): presets are not included in cloud backups or transfers. Users can delete their presets in the app; uninstalling the app removes the data from the device.
 
 ## 6. Android permissions
 
