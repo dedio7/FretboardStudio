@@ -3,6 +3,7 @@ package com.dedio.fretboardstudio.ui.main
 import com.dedio.fretboardstudio.model.DotLabelMode
 import com.dedio.fretboardstudio.model.NoteNotation
 import com.dedio.fretboardstudio.model.Pitch
+import com.dedio.fretboardstudio.model.PresetRepository
 import com.dedio.fretboardstudio.model.ScaleType
 import com.dedio.fretboardstudio.model.TriadType
 import com.dedio.fretboardstudio.ui.TriadViewModel
@@ -11,6 +12,7 @@ import com.dedio.fretboardstudio.ui.selectedChordSlot
 import com.dedio.fretboardstudio.ui.visibleChordSlots
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -222,6 +224,65 @@ class MainScreenViewModelTest {
         assertEquals(newSlot.id, state.expandedSlotId)
         assertEquals(newSlot.root, state.selectedRoot)
         assertEquals(newSlot.quality, state.selectedTriadType)
+    }
+
+    @Before
+    fun resetPresets() {
+        PresetRepository.resetForTests()
+    }
+
+    @Test
+    fun deletePresetRequiresConfirmation() = runTest {
+        val viewModel = TriadViewModel()
+        val initialCount = viewModel.uiState.first().savedPresets.size
+
+        viewModel.requestDeletePreset("preset-1")
+        assertEquals("preset-1", viewModel.uiState.first().pendingDeletePresetId)
+        assertEquals(initialCount, viewModel.uiState.first().savedPresets.size)
+
+        viewModel.cancelDeletePreset()
+        assertEquals(null, viewModel.uiState.first().pendingDeletePresetId)
+        assertEquals(initialCount, viewModel.uiState.first().savedPresets.size)
+
+        viewModel.requestDeletePreset("preset-1")
+        viewModel.confirmDeletePreset()
+        assertEquals(null, viewModel.uiState.first().pendingDeletePresetId)
+        assertEquals(initialCount - 1, viewModel.uiState.first().savedPresets.size)
+    }
+
+    @Test
+    fun presetReorderingAndDuplicationAreReflectedInState() = runTest {
+        val viewModel = TriadViewModel()
+
+        viewModel.movePreset("preset-2", -1)
+        assertEquals("preset-2", viewModel.uiState.first().savedPresets.first().id)
+
+        viewModel.duplicatePreset("preset-2")
+        val presets = viewModel.uiState.first().savedPresets
+        assertEquals(4, presets.size)
+        assertEquals("(copia)", presets[1].name.takeLast(7))
+        assertFalse(presets[1].slots.first().id == presets[0].slots.first().id)
+    }
+
+    @Test
+    fun restoringDefaultsRequiresConfirmation() = runTest {
+        val viewModel = TriadViewModel()
+        viewModel.saveCurrentPreset("Temporaneo")
+        assertEquals(4, viewModel.uiState.first().savedPresets.size)
+
+        viewModel.requestRestoreDefaults()
+        assertTrue(viewModel.uiState.first().pendingRestoreDefaults)
+        assertEquals(4, viewModel.uiState.first().savedPresets.size)
+
+        viewModel.cancelRestoreDefaults()
+        assertFalse(viewModel.uiState.first().pendingRestoreDefaults)
+        assertEquals(4, viewModel.uiState.first().savedPresets.size)
+
+        viewModel.requestRestoreDefaults()
+        viewModel.confirmRestoreDefaults()
+        assertFalse(viewModel.uiState.first().pendingRestoreDefaults)
+        assertEquals(3, viewModel.uiState.first().savedPresets.size)
+        assertEquals(listOf("preset-1", "preset-2", "preset-3"), viewModel.uiState.first().savedPresets.map { it.id })
     }
 
     @Test

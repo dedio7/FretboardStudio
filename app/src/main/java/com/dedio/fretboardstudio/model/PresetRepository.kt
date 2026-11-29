@@ -1,6 +1,7 @@
 package com.dedio.fretboardstudio.model
 
 import android.content.Context
+import androidx.core.content.edit
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -117,7 +118,7 @@ object PresetRepository {
                 jsonArray.put(obj)
             }
             val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            prefs.edit().putString(KEY_PRESETS, jsonArray.toString()).apply()
+            prefs.edit { putString(KEY_PRESETS, jsonArray.toString()) }
         } catch (_: Exception) {
         }
     }
@@ -151,5 +152,52 @@ object PresetRepository {
     fun deletePreset(presetId: String) {
         memoryCache.removeIf { it.id == presetId }
         saveToPrefs()
+    }
+
+    /** Moves a preset by one position. Returns false when the move is out of range. */
+    fun movePreset(presetId: String, offset: Int): Boolean {
+        val fromIndex = memoryCache.indexOfFirst { it.id == presetId }
+        val toIndex = fromIndex + offset
+        if (fromIndex < 0 || toIndex !in memoryCache.indices) return false
+        val moved = memoryCache.removeAt(fromIndex)
+        memoryCache.add(toIndex, moved)
+        saveToPrefs()
+        return true
+    }
+
+    /** Creates an independent copy of a preset, inserted right after the original. */
+    fun duplicatePreset(presetId: String, copyName: String): ChordPreset? {
+        val sourceIndex = memoryCache.indexOfFirst { it.id == presetId }
+        if (sourceIndex < 0) return null
+        val source = memoryCache[sourceIndex]
+        val copy = source.copy(
+            id = "preset-${java.util.UUID.randomUUID()}",
+            name = copyName,
+            slots = source.slots.map { slot ->
+                slot.copy(id = java.util.UUID.randomUUID().toString())
+            }
+        )
+        memoryCache.add(sourceIndex + 1, copy)
+        saveToPrefs()
+        return copy
+    }
+
+    /** Restores the three factory presets, discarding user-created ones. */
+    fun restoreDefaults() {
+        memoryCache.clear()
+        memoryCache.addAll(defaultPresets.map { preset ->
+            preset.copy(slots = preset.slots.map { slot ->
+                slot.copy(id = java.util.UUID.randomUUID().toString())
+            })
+        })
+        saveToPrefs()
+    }
+
+    /** Test-only: resets the in-memory store so unit tests start from a known state. */
+    fun resetForTests() {
+        appContext = null
+        isLoaded = false
+        memoryCache.clear()
+        memoryCache.addAll(defaultPresets)
     }
 }

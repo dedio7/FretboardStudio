@@ -71,6 +71,8 @@ data class TriadUiState(
     val isPresetsExpanded: Boolean = false,
     val editingPresetId: String? = null,
     val renameInputText: String = "",
+    val pendingDeletePresetId: String? = null,
+    val pendingRestoreDefaults: Boolean = false,
     val savedPresets: List<ChordPreset> = PresetRepository.getPresets(),
 )
 
@@ -497,10 +499,50 @@ class TriadViewModel : ViewModel() {
         }
     }
 
-    fun deletePreset(presetId: String) {
+    fun requestDeletePreset(presetId: String) {
+        _uiState.update { it.copy(pendingDeletePresetId = presetId) }
+    }
+
+    fun cancelDeletePreset() {
+        _uiState.update { it.copy(pendingDeletePresetId = null) }
+    }
+
+    fun confirmDeletePreset() {
+        val presetId = _uiState.value.pendingDeletePresetId ?: return
         PresetRepository.deletePreset(presetId)
         _uiState.update { current ->
-            current.copy(savedPresets = PresetRepository.getPresets())
+            current.copy(savedPresets = PresetRepository.getPresets(), pendingDeletePresetId = null)
         }
+    }
+
+    fun movePreset(presetId: String, offset: Int) {
+        if (PresetRepository.movePreset(presetId, offset)) {
+            _uiState.update { it.copy(savedPresets = PresetRepository.getPresets()) }
+        }
+    }
+
+    fun duplicatePreset(presetId: String) {
+        val source = _uiState.value.savedPresets.firstOrNull { it.id == presetId } ?: return
+        val suffix = if (_uiState.value.language == UiLanguage.ITALIAN) " (copia)" else " (copy)"
+        PresetRepository.duplicatePreset(presetId, source.name + suffix)
+        _uiState.update { it.copy(savedPresets = PresetRepository.getPresets()) }
+    }
+
+    fun requestRestoreDefaults() {
+        _uiState.update { it.copy(pendingRestoreDefaults = true) }
+    }
+
+    fun cancelRestoreDefaults() {
+        _uiState.update { it.copy(pendingRestoreDefaults = false) }
+    }
+
+    fun confirmRestoreDefaults() {
+        restoreDefaultPresets()
+        _uiState.update { it.copy(pendingRestoreDefaults = false) }
+    }
+
+    fun restoreDefaultPresets() {
+        PresetRepository.restoreDefaults()
+        _uiState.update { it.copy(savedPresets = PresetRepository.getPresets()) }
     }
 }

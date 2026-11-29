@@ -94,8 +94,24 @@ class UiStrings(private val language: UiLanguage) {
     val presets get() = if (language == UiLanguage.ITALIAN) "PRESET" else "Presets"
     val rename get() = if (language == UiLanguage.ITALIAN) "Rinomina" else "Rename"
     val delete get() = if (language == UiLanguage.ITALIAN) "Elimina" else "Delete"
+    val cancel get() = if (language == UiLanguage.ITALIAN) "Annulla" else "Cancel"
     val renamePreset get() = if (language == UiLanguage.ITALIAN) "Rinomina preset" else "Rename preset"
     val presetName get() = if (language == UiLanguage.ITALIAN) "Nome del preset" else "Preset name"
+    val noPresets get() = if (language == UiLanguage.ITALIAN) "Nessun preset salvato" else "No saved presets"
+    val deletePresetTitle get() = if (language == UiLanguage.ITALIAN) "Eliminare il preset?" else "Delete preset?"
+    fun deletePresetMessage(name: String) = if (language == UiLanguage.ITALIAN)
+        "«$name» verrà rimosso dal dispositivo."
+        else
+        "“$name” will be removed from this device."
+    val movePresetUp get() = if (language == UiLanguage.ITALIAN) "Sposta preset su" else "Move preset up"
+    val movePresetDown get() = if (language == UiLanguage.ITALIAN) "Sposta preset giù" else "Move preset down"
+    val duplicatePreset get() = if (language == UiLanguage.ITALIAN) "Duplica preset" else "Duplicate preset"
+    val restoreDefaultPresets get() = if (language == UiLanguage.ITALIAN) "Ripristina predefiniti" else "Restore defaults"
+    val restoreDefaultsTitle get() = if (language == UiLanguage.ITALIAN) "Ripristinare i predefiniti?" else "Restore defaults?"
+    val restoreDefaultsMessage get() = if (language == UiLanguage.ITALIAN)
+        "I preset creati verranno rimossi da questo dispositivo."
+        else
+        "User-created presets will be removed from this device."
 
     fun chordCount(count: Int) =
         if (language == UiLanguage.ITALIAN) " · $count accordi" else " · $count chords"

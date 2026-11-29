@@ -153,8 +153,17 @@ private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
+                if (state.savedPresets.isEmpty()) {
+                    Text(
+                        text = strings.noPresets,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                        fontSize = 11.sp,
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    )
+                }
+
                 state.savedPresets.forEach { preset ->
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
@@ -162,8 +171,7 @@ private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
                             .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
                             .clickable { viewModel.loadPreset(preset) }
                             .padding(horizontal = 8.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
                             text = preset.name,
@@ -172,29 +180,54 @@ private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
                             fontWeight = FontWeight.Medium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.fillMaxWidth()
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            PanelChip(
+                                text = "↑",
+                                selected = false,
+                                modifier = Modifier.size(36.dp).semantics { contentDescription = strings.movePresetUp }
+                            ) {
+                                viewModel.movePreset(preset.id, -1)
+                            }
+                            PanelChip(
+                                text = "↓",
+                                selected = false,
+                                modifier = Modifier.size(36.dp).semantics { contentDescription = strings.movePresetDown }
+                            ) {
+                                viewModel.movePreset(preset.id, 1)
+                            }
+                            PanelChip(
+                                text = "⧉",
+                                selected = false,
+                                modifier = Modifier.size(36.dp).semantics { contentDescription = strings.duplicatePreset }
+                            ) {
+                                viewModel.duplicatePreset(preset.id)
+                            }
                             PanelChip(
                                 text = "💾",
                                 selected = false,
-                                modifier = Modifier.size(28.dp).semantics { contentDescription = strings.updatePreset }
+                                modifier = Modifier.size(36.dp).semantics { contentDescription = strings.updatePreset }
                             ) {
                                 viewModel.updatePresetWithCurrentSequence(preset.id)
                             }
                             PanelChip(
                                 text = "✏️",
                                 selected = false,
-                                modifier = Modifier.size(28.dp).semantics { contentDescription = strings.rename }
+                                modifier = Modifier.size(36.dp).semantics { contentDescription = strings.rename }
                             ) {
                                 viewModel.startRenamingPreset(preset.id, preset.name)
                             }
                             PanelChip(
                                 text = "✕",
                                 selected = false,
-                                modifier = Modifier.size(28.dp).semantics { contentDescription = strings.delete }
+                                modifier = Modifier.size(36.dp).semantics { contentDescription = strings.delete + " " + preset.name }
                             ) {
-                                viewModel.deletePreset(preset.id)
+                                viewModel.requestDeletePreset(preset.id)
                             }
                         }
                     }
@@ -205,6 +238,13 @@ private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     viewModel.saveCurrentPreset()
+                }
+                PanelChip(
+                    text = strings.restoreDefaultPresets,
+                    selected = false,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    viewModel.requestRestoreDefaults()
                 }
             }
         }
@@ -276,6 +316,43 @@ private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
                 dismissButton = {
                     TextButton(onClick = { viewModel.cancelRenamingPreset() }) {
                         Text(strings.close)
+                    }
+                }
+            )
+        }
+
+        state.pendingDeletePresetId?.let { pendingId ->
+            val presetName = state.savedPresets.firstOrNull { it.id == pendingId }?.name.orEmpty()
+            AlertDialog(
+                onDismissRequest = { viewModel.cancelDeletePreset() },
+                title = { Text(strings.deletePresetTitle) },
+                text = { Text(strings.deletePresetMessage(presetName)) },
+                confirmButton = {
+                    TextButton(onClick = { viewModel.confirmDeletePreset() }) {
+                        Text(strings.delete)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { viewModel.cancelDeletePreset() }) {
+                        Text(strings.cancel)
+                    }
+                }
+            )
+        }
+
+        if (state.pendingRestoreDefaults) {
+            AlertDialog(
+                onDismissRequest = { viewModel.cancelRestoreDefaults() },
+                title = { Text(strings.restoreDefaultsTitle) },
+                text = { Text(strings.restoreDefaultsMessage) },
+                confirmButton = {
+                    TextButton(onClick = { viewModel.confirmRestoreDefaults() }) {
+                        Text(strings.restoreDefaultPresets)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { viewModel.cancelRestoreDefaults() }) {
+                        Text(strings.cancel)
                     }
                 }
             )

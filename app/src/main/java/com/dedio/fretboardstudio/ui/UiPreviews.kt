@@ -1,0 +1,56 @@
+package com.dedio.fretboardstudio.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import com.dedio.fretboardstudio.audio.MetronomeViewModel
+import com.dedio.fretboardstudio.model.NoteNotation
+import com.dedio.fretboardstudio.model.UiLanguage
+import com.dedio.fretboardstudio.model.VisualTheme
+import com.dedio.fretboardstudio.theme.TriadGuitarTheme
+import com.dedio.fretboardstudio.ui.components.SettingsDialog
+import com.dedio.fretboardstudio.ui.main.ChordToolsPanel
+import com.dedio.fretboardstudio.ui.main.MetronomeBar
+
+@Preview(name = "Pannello accordi", showBackground = true, widthDp = 360, heightDp = 640)
+@Composable
+private fun ChordToolsPanelPreview() {
+    val viewModel = remember { TriadViewModel() }
+    val state by viewModel.uiState.collectAsState()
+    TriadGuitarTheme {
+        Surface {
+            ChordToolsPanel(state = state, viewModel = viewModel)
+        }
+    }
+}
+
+@Preview(name = "Metronomo", showBackground = true, widthDp = 360, heightDp = 200)
+@Composable
+private fun MetronomeBarPreview() {
+    val metronomeViewModel = remember { MetronomeViewModel() }
+    TriadGuitarTheme {
+        Surface {
+            MetronomeBar(viewModel = metronomeViewModel, language = UiLanguage.ITALIAN, modifier = Modifier)
+        }
+    }
+}
+
+@Preview(name = "Impostazioni", showBackground = true, widthDp = 360, heightDp = 640)
+@Composable
+private fun SettingsDialogPreview() {
+    TriadGuitarTheme {
+        SettingsDialog(
+            currentNotation = NoteNotation.ITALIAN,
+            currentLanguage = UiLanguage.ITALIAN,
+            currentTheme = VisualTheme.DEFAULT,
+            onNotationChange = {},
+            onLanguageChange = {},
+            onThemeChange = {},
+            onDismiss = {}
+        )
+    }
+}

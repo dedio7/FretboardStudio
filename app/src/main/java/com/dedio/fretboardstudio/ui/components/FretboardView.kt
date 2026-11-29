@@ -82,6 +82,7 @@ fun FretboardView(
     notation: NoteNotation,
     triadType: TriadType,
     badgeDisplayMode: BadgeDisplayMode,
+    modifier: Modifier = Modifier,
     dotLabelMode: DotLabelMode = DotLabelMode.NOTES,
     showChordTargets: Boolean = true,
     displayScope: FretboardDisplayScope,
@@ -89,7 +90,6 @@ fun FretboardView(
     showFingerHints: Boolean,
     lastTappedNote: FretNote?,
     onNoteClick: (FretNote) -> Unit,
-    modifier: Modifier = Modifier,
     cagedShape: CagedShape = CagedShape.C_SHAPE,
     tuning: GuitarTuning = GuitarTuning.STANDARD,
     orientation: FretboardOrientation = FretboardOrientation.HORIZONTAL,
@@ -146,6 +146,7 @@ private fun FretboardHorizontalView(
     notation: NoteNotation,
     triadType: TriadType,
     badgeDisplayMode: BadgeDisplayMode,
+    modifier: Modifier = Modifier,
     dotLabelMode: DotLabelMode = DotLabelMode.NOTES,
     showChordTargets: Boolean = true,
     displayScope: FretboardDisplayScope,
@@ -153,7 +154,6 @@ private fun FretboardHorizontalView(
     showFingerHints: Boolean,
     lastTappedNote: FretNote?,
     onNoteClick: (FretNote) -> Unit,
-    modifier: Modifier = Modifier,
     cagedShape: CagedShape = CagedShape.C_SHAPE,
     tuning: GuitarTuning = GuitarTuning.STANDARD,
     isLeftHanded: Boolean = false,
@@ -354,6 +354,7 @@ private fun FretboardVerticalView(
     notation: NoteNotation,
     triadType: TriadType,
     badgeDisplayMode: BadgeDisplayMode,
+    modifier: Modifier = Modifier,
     dotLabelMode: DotLabelMode = DotLabelMode.NOTES,
     showChordTargets: Boolean = true,
     displayScope: FretboardDisplayScope,
@@ -361,7 +362,6 @@ private fun FretboardVerticalView(
     showFingerHints: Boolean,
     lastTappedNote: FretNote?,
     onNoteClick: (FretNote) -> Unit,
-    modifier: Modifier = Modifier,
     cagedShape: CagedShape = CagedShape.C_SHAPE,
     tuning: GuitarTuning = GuitarTuning.STANDARD,
     isLeftHanded: Boolean = false,
@@ -681,11 +681,11 @@ private fun ScaleNoteBadge(
     note: FretNote,
     notation: NoteNotation,
     displayMode: BadgeDisplayMode,
+    modifier: Modifier = Modifier,
     dotLabelMode: DotLabelMode = DotLabelMode.NOTES,
     isChordTarget: Boolean = false,
     showTonicIndicator: Boolean = false,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onClick: () -> Unit
 ) {
     val noteName = note.pitch.getDisplayName(notation)
     val degreeLabel = note.scaleDegreeLabel ?: ""
@@ -744,9 +744,9 @@ private fun SingleChordNoteBadge(
     occupant: ChordOccupant,
     notation: NoteNotation,
     dotLabelMode: DotLabelMode,
+    modifier: Modifier = Modifier,
     showTonicIndicator: Boolean = false,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onClick: () -> Unit
 ) {
     val noteName = note.pitch.getDisplayName(notation)
     val primaryLabel: String? = when (dotLabelMode) {
@@ -797,9 +797,9 @@ private fun SharedChordNoteBadge(
     occupants: List<ChordOccupant>,
     notation: NoteNotation,
     dotLabelMode: DotLabelMode,
+    modifier: Modifier = Modifier,
     showTonicIndicator: Boolean = false,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onClick: () -> Unit
 ) {
     val noteName = note.pitch.getDisplayName(notation)
     val primaryLabel: String? = when (dotLabelMode) {
@@ -1147,6 +1147,7 @@ private fun NeonGlowNoteBadge(
     triadType: TriadType,
     notation: NoteNotation,
     displayMode: BadgeDisplayMode,
+    modifier: Modifier = Modifier,
     dotLabelMode: DotLabelMode = DotLabelMode.NOTES,
     showChordTargets: Boolean = true,
     isTargetNote: Boolean = false,
@@ -1155,8 +1156,7 @@ private fun NeonGlowNoteBadge(
     fingerHint: Int?,
     alpha: Float = 1.0f,
     showTonicIndicator: Boolean = false,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onClick: () -> Unit
 ) {
     val scaleAnim by animateFloatAsState(
         targetValue = if (isTapped) 1.3f else 1.0f,
