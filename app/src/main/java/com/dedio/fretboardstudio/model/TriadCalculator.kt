@@ -217,6 +217,65 @@ object TriadCalculator {
     }
 
     /**
+     * Returns the tightest voicing that puts the tonic on string 1 (high E).
+     *
+     * This is the single representative shape used by "All" inversion in a chord
+     * sequence, so a preset stays readable instead of flooding the neck with one
+     * voicing per inversion. The ergonomic span limit of [findVoicings] is relaxed
+     * here because a root on the thinnest string necessarily stretches the shape.
+     */
+    fun findVoicingWithTonicOnFirstString(
+        rootPitch: Pitch,
+        triadType: TriadType,
+        tuning: GuitarTuning = GuitarTuning.STANDARD,
+        maxFret: Int = GuitarConstants.TOTAL_FRETS
+    ): TriadVoicing? {
+        val rootSemi = rootPitch.semitone
+        val thirdSemi = (rootSemi + triadType.intervals[1]) % 12
+        val fifthSemi = (rootSemi + triadType.intervals[2]) % 12
+
+        // Strings 3-2-1 with the root on the highest string = first inversion (3-5-1).
+        val stringSet = listOf(3, 2, 1)
+        val targetSemis = listOf(thirdSemi, fifthSemi, rootSemi)
+        val roles = listOf(TriadRole.THIRD, TriadRole.FIFTH, TriadRole.ROOT)
+
+        val fretsByString = stringSet.mapIndexed { index, stringNumber ->
+            getFretsForPitch(stringNumber, targetSemis[index], tuning, maxFret)
+        }
+
+        var best: TriadVoicing? = null
+        for (f3 in fretsByString[0]) {
+            for (f2 in fretsByString[1]) {
+                for (f1 in fretsByString[2]) {
+                    val frets = listOf(f3, f2, f1)
+                    val minFret = frets.minOrNull() ?: continue
+                    val maxFretPlayed = frets.maxOrNull() ?: continue
+                    val span = maxFretPlayed - minFret
+
+                    val candidate = TriadVoicing(
+                        inversion = TriadInversion.FIRST_INVERSION,
+                        baseStringNumber = 3,
+                        notes = stringSet.indices.map { index ->
+                            createFretNote(stringSet[index], frets[index], roles[index], tuning)
+                        },
+                        minFret = minFret,
+                        maxFret = maxFretPlayed
+                    )
+
+                    val isBetter = best?.let { current ->
+                        val currentSpan = current.maxFret - current.minFret
+                        span < currentSpan ||
+                            (span == currentSpan && maxFretPlayed < current.maxFret) ||
+                            (span == currentSpan && maxFretPlayed == current.maxFret && minFret < current.minFret)
+                    } ?: true
+                    if (isBetter) best = candidate
+                }
+            }
+        }
+        return best
+    }
+
+    /**
      * Finds ALL playable 3-note close triad voicings across ALL 4 string sets
      * ([6, 5, 4], [5, 4, 3], [4, 3, 2], [3, 2, 1]) on the entire fretboard.
      */

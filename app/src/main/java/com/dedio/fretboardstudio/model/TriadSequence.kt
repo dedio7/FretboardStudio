@@ -93,13 +93,18 @@ object TriadSequenceAggregator {
                 )
 
                 // Plotting every voicing of every inversion floods the neck with five active
-                // chords. "Tutti" therefore shows one representative (lowest, tightest)
-                // voicing per inversion, while a specific inversion keeps all of its
-                // positions so shapes can still be compared along the neck.
+                // chords. "Tutti" now shows a single representative shape with the tonic on
+                // string 1, so presets stay readable. A specific inversion still keeps all of
+                // its positions so shapes can be compared along the neck while studying.
                 val selectedVoicings = when (slot.inversion) {
-                    TriadInversion.ALL -> TriadInversion.entries
-                        .filter { it != TriadInversion.ALL }
-                        .mapNotNull { inversion -> voicings.filter { it.inversion == inversion }.bestVoicing() }
+                    TriadInversion.ALL -> listOfNotNull(
+                        TriadCalculator.findVoicingWithTonicOnFirstString(
+                            rootPitch = slot.root,
+                            triadType = slot.quality,
+                            tuning = tuning,
+                            maxFret = maxFret
+                        )
+                    )
                     else -> voicings.filter { it.inversion == slot.inversion }
                 }
 
