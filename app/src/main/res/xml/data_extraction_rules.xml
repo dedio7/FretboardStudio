@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    L'app non persiste dati locali: nessun dato viene trasferito durante
-    il backup cloud o il trasferimento dispositivo-dispositivo (API >= 31).
+    Preset e impostazioni restano solo sul dispositivo: nessun dato viene
+    trasferito durante il backup cloud o il trasferimento dispositivo-dispositivo (API >= 31).
 -->
 <data-extraction-rules>
     <cloud-backup>

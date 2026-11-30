@@ -1,13 +1,22 @@
 package com.dedio.fretboardstudio.audio
 
+import com.dedio.fretboardstudio.TestSettingsStorage
+import com.dedio.fretboardstudio.settings.AppSettings
+import com.dedio.fretboardstudio.settings.SettingsRepository
 import com.dedio.fretboardstudio.ui.TriadViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class MetronomeViewModelTest {
+
+    @Before
+    fun resetSettings() {
+        SettingsRepository.resetForTests()
+    }
 
     private class FakeEngine : MetronomeEngine() {
         var startCount = 0
@@ -38,6 +47,48 @@ class MetronomeViewModelTest {
             releaseCount++
             super.release()
         }
+    }
+
+    @Test
+    fun metronomePreferencesRestoreTheInitialControls() {
+        SettingsRepository.setStorageForTests(
+            TestSettingsStorage(
+                AppSettings(
+                    metronomeBpm = 132,
+                    metronomeMeter = MetronomeMeter.SIX_EIGHT,
+                    metronomeAccentBeat = 2,
+                    metronomeVisible = false,
+                    metronomeExpanded = true,
+                )
+            )
+        )
+
+        val state = MetronomeViewModel { FakeEngine() }.uiState.value
+        assertEquals(132, state.bpm)
+        assertEquals(MetronomeMeter.SIX_EIGHT, state.meter)
+        assertEquals(2, state.accentBeat)
+        assertFalse(state.isVisible)
+        assertTrue(state.isExpanded)
+        assertFalse(state.isPlaying)
+    }
+
+    @Test
+    fun metronomeChangesArePersisted() {
+        val storage = TestSettingsStorage()
+        SettingsRepository.setStorageForTests(storage)
+        val viewModel = MetronomeViewModel { FakeEngine() }
+
+        viewModel.setBpm(90)
+        viewModel.setMeter(MetronomeMeter.THREE_FOUR)
+        viewModel.setAccentBeat(1)
+        viewModel.setVisible(false)
+        viewModel.setExpanded(true)
+
+        assertEquals(90, storage.saved.metronomeBpm)
+        assertEquals(MetronomeMeter.THREE_FOUR, storage.saved.metronomeMeter)
+        assertEquals(1, storage.saved.metronomeAccentBeat)
+        assertFalse(storage.saved.metronomeVisible)
+        assertTrue(storage.saved.metronomeExpanded)
     }
 
     @Test

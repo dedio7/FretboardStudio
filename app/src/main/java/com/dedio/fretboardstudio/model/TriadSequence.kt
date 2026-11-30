@@ -75,7 +75,7 @@ object TriadSequenceAggregator {
         tuning: GuitarTuning = GuitarTuning.STANDARD,
         maxFret: Int = GuitarConstants.TOTAL_FRETS,
         notation: NoteNotation = NoteNotation.ENGLISH,
-        language: UiLanguage = UiLanguage.ITALIAN,
+        language: UiLanguage = UiLanguage.ENGLISH,
         isolatedSlotId: String? = null,
         selectedSlotId: String? = null
     ): List<FretNote> {

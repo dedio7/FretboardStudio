@@ -67,7 +67,7 @@ fun RootNoteGrid(
 @Composable
 fun ScaleCategorySelector(
     selectedScale: ScaleType,
-    language: UiLanguage = UiLanguage.ITALIAN,
+    language: UiLanguage = UiLanguage.ENGLISH,
     onScaleSelected: (ScaleType) -> Unit
 ) {
     var expandedCategory by remember(selectedScale.category) { mutableStateOf(selectedScale.category) }

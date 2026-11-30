@@ -1,6 +1,6 @@
 # Informativa sulla privacy — Fretboard Studio
 
-**Ultimo aggiornamento: 25 novembre 2026**
+**Ultimo aggiornamento: 30 novembre 2026**
 
 Fretboard Studio (`com.dedio.fretboardstudio`) è un'applicazione per lo studio della teoria musicale applicata alla chitarra. La presente informativa spiega come l'app tratta i dati personali.
 
@@ -45,11 +45,16 @@ L'app non integra:
 
 ## 5. Dati salvati sul dispositivo
 
-L'app salva sul dispositivo **solo i preset di accordi creati o modificati dall'utente**, utilizzando le `SharedPreferences` private dell'applicazione (`fretboard_presets_prefs`). Questi dati restano esclusivamente sul dispositivo e non vengono inviati a server né condivisi con terze parti.
+L'app salva sul dispositivo, nelle `SharedPreferences` private dell'applicazione:
 
-Le altre selezioni correnti — scala, tonalità, accordo, metronomo, tema e lingua — restano in memoria per la durata della sessione e non vengono persistite.
+- i **preset di accordi** creati o modificati dall'utente (`fretboard_presets_prefs`);
+- le **impostazioni dell'interfaccia** (`fretboard_settings_prefs`): lingua, nomenclatura delle note, tema visivo, accordatura, etichetta dei punti sul manico, visualizzazione di tutte le note dell'accordatura, evidenziazione della tonica e impostazioni del metronomo (BPM, metro, accento, visibilità e pannello dei controlli).
 
-Il backup automatico di Android e il trasferimento dispositivo-dispositivo sono esclusi tramite regole dedicate (`backup_rules.xml` e `data_extraction_rules.xml`): i preset non vengono inclusi in backup cloud o trasferimenti. L'utente può eliminare i propri preset dall'interfaccia dell'app; disinstallando l'app, i dati vengono rimossi dal dispositivo.
+Questi dati restano esclusivamente sul dispositivo e non vengono inviati a server né condivisi con terze parti. Alla prima installazione la lingua predefinita è l'inglese; la scelta dell'utente viene poi mantenuta tra i riavvii.
+
+Le selezioni di studio correnti — scala, tonalità, accordo selezionato, sequenza in corso e riproduzione del metronomo — restano in memoria per la durata della sessione e non vengono persistite.
+
+Il backup automatico di Android e il trasferimento dispositivo-dispositivo sono esclusi tramite regole dedicate (`backup_rules.xml` e `data_extraction_rules.xml`): preset e impostazioni non vengono inclusi in backup cloud o trasferimenti. L'utente può eliminare i propri preset dall'interfaccia dell'app; disinstallando l'app, i dati vengono rimossi dal dispositivo.
 
 ## 6. Autorizzazioni Android
 
@@ -75,7 +80,7 @@ Per domande o richieste relative alla privacy, scrivi a: **[inserisci indirizzo 
 
 # English version — Privacy Policy
 
-**Last updated: 25 November 2026**
+**Last updated: 30 November 2026**
 
 Fretboard Studio (`com.dedio.fretboardstudio`) is a music-theory app for guitar players. This policy explains how the app handles personal data.
 
@@ -120,11 +125,16 @@ The app does not include:
 
 ## 5. Data stored on the device
 
-The app stores on the device **only the chord presets created or edited by the user**, using the app's private `SharedPreferences` (`fretboard_presets_prefs`). This data stays on the device only and is never sent to a server or shared with third parties.
+The app stores on the device, in its private `SharedPreferences`:
 
-Other current selections — scale, key, chord, metronome, theme and language — are kept in memory for the current session and are not persisted.
+- **chord presets** created or edited by the user (`fretboard_presets_prefs`);
+- **interface settings** (`fretboard_settings_prefs`): language, note naming, visual theme, tuning, fretboard dot labels, display of all tuning notes, tonic highlight and metronome settings (BPM, meter, accent, visibility and controls panel).
 
-Android Auto Backup and device-to-device transfer are disabled through dedicated rules (`backup_rules.xml` and `data_extraction_rules.xml`): presets are not included in cloud backups or transfers. Users can delete their presets in the app; uninstalling the app removes the data from the device.
+This data stays on the device only and is never sent to a server or shared with third parties. On a fresh install the default language is English; the user's choice is then kept across restarts.
+
+Current study selections — scale, key, selected chord, active sequence and metronome playback — are kept in memory for the current session and are not persisted.
+
+Android Auto Backup and device-to-device transfer are disabled through dedicated rules (`backup_rules.xml` and `data_extraction_rules.xml`): presets and settings are not included in cloud backups or transfers. Users can delete their presets in the app; uninstalling the app removes the data from the device.
 
 ## 6. Android permissions
 

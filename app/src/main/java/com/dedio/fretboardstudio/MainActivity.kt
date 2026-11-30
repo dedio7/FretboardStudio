@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import com.dedio.fretboardstudio.settings.SettingsRepository
 import com.dedio.fretboardstudio.theme.TriadGuitarTheme
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     com.dedio.fretboardstudio.model.PresetRepository.init(applicationContext)
+    SettingsRepository.init(applicationContext)
 
     enableEdgeToEdge()
     setContent {

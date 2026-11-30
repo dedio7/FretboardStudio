@@ -1,17 +1,24 @@
 package com.dedio.fretboardstudio.ui.main
 
+import com.dedio.fretboardstudio.TestSettingsStorage
 import com.dedio.fretboardstudio.model.DotLabelMode
+import com.dedio.fretboardstudio.model.GuitarTuning
 import com.dedio.fretboardstudio.model.NoteNotation
 import com.dedio.fretboardstudio.model.Pitch
 import com.dedio.fretboardstudio.model.PresetRepository
 import com.dedio.fretboardstudio.model.ScaleType
 import com.dedio.fretboardstudio.model.TriadType
+import com.dedio.fretboardstudio.model.UiLanguage
+import com.dedio.fretboardstudio.model.VisualTheme
+import com.dedio.fretboardstudio.settings.AppSettings
+import com.dedio.fretboardstudio.settings.SettingsRepository
 import com.dedio.fretboardstudio.ui.TriadViewModel
 import com.dedio.fretboardstudio.ui.VisualizerMode
 import com.dedio.fretboardstudio.ui.selectedChordSlot
 import com.dedio.fretboardstudio.ui.visibleChordSlots
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -21,6 +28,71 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MainScreenViewModelTest {
+
+    @Before
+    fun resetSettings() {
+        SettingsRepository.resetForTests()
+    }
+
+    @After
+    fun clearSettings() {
+        SettingsRepository.resetForTests()
+    }
+
+    @Test
+    fun defaultLanguageIsEnglish() = runTest {
+        val state = TriadViewModel().uiState.first()
+        assertEquals(UiLanguage.ENGLISH, state.language)
+    }
+
+    @Test
+    fun savedPreferencesRestoreTheInitialWorkspaceState() = runTest {
+        SettingsRepository.setStorageForTests(
+            TestSettingsStorage(
+                AppSettings(
+                    language = UiLanguage.ITALIAN,
+                    notation = NoteNotation.ITALIAN,
+                    theme = VisualTheme.NEON,
+                    tuning = GuitarTuning.DROP_D,
+                    dotLabelMode = DotLabelMode.INTERVALS,
+                    showTuningNotes = true,
+                    highlightTonic = true,
+                )
+            )
+        )
+
+        val state = TriadViewModel().uiState.first()
+        assertEquals(UiLanguage.ITALIAN, state.language)
+        assertEquals(NoteNotation.ITALIAN, state.notation)
+        assertEquals(VisualTheme.NEON, state.visualTheme)
+        assertEquals(GuitarTuning.DROP_D, state.selectedTuning)
+        assertEquals(DotLabelMode.INTERVALS, state.dotLabelMode)
+        assertTrue(state.showTuningNotes)
+        assertTrue(state.highlightTonic)
+    }
+
+    @Test
+    fun changingDisplayOptionsPersistsThem() = runTest {
+        val storage = TestSettingsStorage()
+        SettingsRepository.setStorageForTests(storage)
+        val viewModel = TriadViewModel()
+
+        viewModel.setLanguage(UiLanguage.ITALIAN)
+        viewModel.setNotation(NoteNotation.ITALIAN)
+        viewModel.setVisualTheme(VisualTheme.PLAYFUL)
+        viewModel.selectTuning(GuitarTuning.DROP_C)
+        viewModel.setDotLabelMode(DotLabelMode.CLEAN)
+        viewModel.setShowTuningNotes(true)
+        viewModel.setHighlightTonic(true)
+
+        assertEquals(UiLanguage.ITALIAN, storage.saved.language)
+        assertEquals(NoteNotation.ITALIAN, storage.saved.notation)
+        assertEquals(VisualTheme.PLAYFUL, storage.saved.theme)
+        assertEquals(GuitarTuning.DROP_C, storage.saved.tuning)
+        assertEquals(DotLabelMode.CLEAN, storage.saved.dotLabelMode)
+        assertTrue(storage.saved.showTuningNotes)
+        assertTrue(storage.saved.highlightTonic)
+    }
 
     @Test
     fun initialStateShowsTheFullMajorScale() = runTest {
@@ -257,6 +329,7 @@ class MainScreenViewModelTest {
         viewModel.movePreset("preset-2", -1)
         assertEquals("preset-2", viewModel.uiState.first().savedPresets.first().id)
 
+        viewModel.setLanguage(UiLanguage.ITALIAN)
         viewModel.duplicatePreset("preset-2")
         val presets = viewModel.uiState.first().savedPresets
         assertEquals(4, presets.size)

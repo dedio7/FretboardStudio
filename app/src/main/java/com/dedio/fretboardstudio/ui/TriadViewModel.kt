@@ -19,6 +19,8 @@ import com.dedio.fretboardstudio.model.TriadSequenceAggregator
 import com.dedio.fretboardstudio.model.TriadType
 import com.dedio.fretboardstudio.model.UiLanguage
 import com.dedio.fretboardstudio.model.VisualTheme
+import com.dedio.fretboardstudio.settings.AppSettings
+import com.dedio.fretboardstudio.settings.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,7 +44,7 @@ data class TriadUiState(
     val selectedTuning: GuitarTuning = GuitarTuning.STANDARD,
     val selectedBaseString: Int = 5,
     val notation: NoteNotation = NoteNotation.ENGLISH,
-    val language: UiLanguage = UiLanguage.ITALIAN,
+    val language: UiLanguage = UiLanguage.ENGLISH,
     val dotLabelMode: DotLabelMode = DotLabelMode.NOTES,
     val showTuningNotes: Boolean = false,
     val isLeftHanded: Boolean = false,
@@ -74,7 +76,20 @@ data class TriadUiState(
     val pendingDeletePresetId: String? = null,
     val pendingRestoreDefaults: Boolean = false,
     val savedPresets: List<ChordPreset> = PresetRepository.getPresets(),
-)
+) {
+    companion object {
+        /** Builds the workspace from preferences while keeping selections transient. */
+        fun fromSettings(settings: AppSettings) = TriadUiState(
+            selectedTuning = settings.tuning,
+            notation = settings.notation,
+            language = settings.language,
+            dotLabelMode = settings.dotLabelMode,
+            showTuningNotes = settings.showTuningNotes,
+            highlightTonic = settings.highlightTonic,
+            visualTheme = settings.theme,
+        )
+    }
+}
 
 /** Chords that actually contribute markers to the fretboard. */
 val TriadUiState.visibleChordSlots: List<ChordSlot>
@@ -86,8 +101,10 @@ val TriadUiState.selectedChordSlot: ChordSlot?
         ?: visibleChordSlots.firstOrNull()
         ?: triadSequenceSlots.firstOrNull { it.id == selectedSlotId }
 
-class TriadViewModel : ViewModel() {
-    private val _uiState = MutableStateFlow(TriadUiState())
+class TriadViewModel(
+    private val settingsRepository: SettingsRepository = SettingsRepository,
+) : ViewModel() {
+    private val _uiState = MutableStateFlow(TriadUiState.fromSettings(settingsRepository.current()))
     val uiState: StateFlow<TriadUiState> = _uiState.asStateFlow()
 
     init {
@@ -223,31 +240,40 @@ class TriadViewModel : ViewModel() {
         }
     }
 
+    private fun savePreference(transform: (AppSettings) -> AppSettings) =
+        settingsRepository.update(transform)
+
     fun selectTuning(tuning: GuitarTuning) {
         _uiState.update { it.copy(selectedTuning = tuning) }
+        savePreference { it.copy(tuning = tuning) }
         recalculate()
     }
 
     fun setDotLabelMode(mode: DotLabelMode) {
         _uiState.update { it.copy(dotLabelMode = mode) }
+        savePreference { it.copy(dotLabelMode = mode) }
     }
 
     fun setShowTuningNotes(show: Boolean) {
         _uiState.update { it.copy(showTuningNotes = show) }
+        savePreference { it.copy(showTuningNotes = show) }
     }
 
     fun setNotation(notation: NoteNotation) {
         _uiState.update { it.copy(notation = notation) }
+        savePreference { it.copy(notation = notation) }
         recalculate()
     }
 
     fun setLanguage(language: UiLanguage) {
         _uiState.update { it.copy(language = language) }
+        savePreference { it.copy(language = language) }
         recalculate()
     }
 
     fun setVisualTheme(theme: VisualTheme) {
         _uiState.update { it.copy(visualTheme = theme) }
+        savePreference { it.copy(theme = theme) }
     }
 
     fun onFretNoteTapped(note: FretNote) {
@@ -311,6 +337,7 @@ class TriadViewModel : ViewModel() {
 
     fun setHighlightTonic(highlight: Boolean) {
         _uiState.update { it.copy(highlightTonic = highlight) }
+        savePreference { it.copy(highlightTonic = highlight) }
     }
 
     fun addChordSlot() {

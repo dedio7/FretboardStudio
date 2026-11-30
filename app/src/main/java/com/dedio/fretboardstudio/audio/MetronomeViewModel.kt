@@ -1,6 +1,8 @@
 package com.dedio.fretboardstudio.audio
 
 import androidx.lifecycle.ViewModel
+import com.dedio.fretboardstudio.settings.AppSettings
+import com.dedio.fretboardstudio.settings.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -9,10 +11,11 @@ import kotlin.math.roundToInt
 
 /** Holds metronome state only; scale/triad state stays in [com.dedio.fretboardstudio.ui.TriadViewModel]. */
 class MetronomeViewModel(
+    private val settingsRepository: SettingsRepository = SettingsRepository,
     private val engineFactory: () -> MetronomeEngine = { MetronomeEngine() },
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(MetronomeUiState())
+    private val _uiState = MutableStateFlow(settingsRepository.current().toMetronomeUiState())
     val uiState: StateFlow<MetronomeUiState> = _uiState.asStateFlow()
 
     private var engine: MetronomeEngine? = null
@@ -22,6 +25,7 @@ class MetronomeViewModel(
         val clamped = bpm.coerceIn(MetronomeUiState.MIN_BPM, MetronomeUiState.MAX_BPM)
         val wasPlaying = _uiState.value.isPlaying
         _uiState.update { it.copy(bpm = clamped) }
+        saveMetronomePreference { it.copy(metronomeBpm = clamped) }
         if (wasPlaying) syncEngine()
     }
 
@@ -36,6 +40,12 @@ class MetronomeViewModel(
                 currentBeat = -1,
             )
         }
+        saveMetronomePreference {
+            it.copy(
+                metronomeMeter = meter,
+                metronomeAccentBeat = _uiState.value.accentBeat,
+            )
+        }
         if (wasPlaying) syncEngine()
     }
 
@@ -45,11 +55,13 @@ class MetronomeViewModel(
         _uiState.update { current ->
             current.copy(accentBeat = beat?.coerceIn(0, current.meter.beatsPerBar - 1))
         }
+        saveMetronomePreference { it.copy(metronomeAccentBeat = _uiState.value.accentBeat) }
         if (wasPlaying) syncEngine()
     }
 
     fun setExpanded(expanded: Boolean) {
         _uiState.update { it.copy(isExpanded = expanded) }
+        saveMetronomePreference { it.copy(metronomeExpanded = expanded) }
     }
 
     fun toggleExpanded() = setExpanded(!_uiState.value.isExpanded)
@@ -57,6 +69,7 @@ class MetronomeViewModel(
     /** Hiding the pill never pauses the clock. */
     fun setVisible(visible: Boolean) {
         _uiState.update { it.copy(isVisible = visible) }
+        saveMetronomePreference { it.copy(metronomeVisible = visible) }
     }
 
     fun toggleVisible() = setVisible(!_uiState.value.isVisible)
@@ -121,6 +134,17 @@ class MetronomeViewModel(
             if (current.isPlaying) current.copy(currentBeat = beat) else current
         }
     }
+
+    private fun saveMetronomePreference(transform: (AppSettings) -> AppSettings) =
+        settingsRepository.update(transform)
+
+    private fun AppSettings.toMetronomeUiState() = MetronomeUiState(
+        bpm = metronomeBpm,
+        meter = metronomeMeter,
+        accentBeat = metronomeAccentBeat,
+        isVisible = metronomeVisible,
+        isExpanded = metronomeExpanded,
+    )
 
     private companion object {
         const val TAP_RESET_MS = 2_000L
