@@ -502,22 +502,14 @@ private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
                         }
                     }
 
-                    if (slot.inversion == TriadInversion.ALL) {
-                        Text(
-                            text = strings.allVoicingHint,
-                            color = MaterialTheme.colorScheme.tertiary,
-                            fontSize = 9.sp
-                        )
-                    } else {
-                        Text(strings.fretboardStrings, color = MaterialTheme.colorScheme.tertiary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.fillMaxWidth()) {
-                            listOf(6, 5, 4, 3).forEachIndexed { idx, baseString ->
-                                PanelChip(
-                                    text = listOf("6–4", "5–3", "4–2", "3–1")[idx],
-                                    selected = slot.baseString == baseString,
-                                    modifier = Modifier.weight(1f)
-                                ) { viewModel.updateChordSlot(slot.id) { it.copy(baseString = baseString) } }
-                            }
+                    Text(strings.fretboardStrings, color = MaterialTheme.colorScheme.tertiary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.fillMaxWidth()) {
+                        listOf(6, 5, 4, 3).forEachIndexed { idx, baseString ->
+                            PanelChip(
+                                text = listOf("6–4", "5–3", "4–2", "3–1")[idx],
+                                selected = slot.baseString == baseString,
+                                modifier = Modifier.weight(1f)
+                            ) { viewModel.updateChordSlot(slot.id) { it.copy(baseString = baseString) } }
                         }
                     }
                 }

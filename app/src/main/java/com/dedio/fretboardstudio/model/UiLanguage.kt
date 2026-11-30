@@ -112,10 +112,6 @@ class UiStrings(private val language: UiLanguage) {
         "I preset creati verranno rimossi da questo dispositivo."
         else
         "User-created presets will be removed from this device."
-    val allVoicingHint get() = if (language == UiLanguage.ITALIAN)
-        "Tutti: tonica sulla 1ª corda"
-        else
-        "All: tonic on string 1"
 
     fun chordCount(count: Int) =
         if (language == UiLanguage.ITALIAN) " · $count accordi" else " · $count chords"

@@ -44,11 +44,12 @@ class TriadSequenceTest {
     }
 
     @Test
-    fun eachPositionKeepsOneColourPerChord() {
-        val notes = TriadSequenceAggregator.aggregate(fiveSlots)
-        assertTrue(notes.isNotEmpty())
+    fun sharedPositionsExposeOneColourPerChord() {
+        val sharedNotes = TriadSequenceAggregator.aggregate(fiveSlots)
+            .filter { it.sharedOccupants.size >= 2 }
 
-        notes.forEach { note ->
+        assertTrue("Expected shared positions with five chords", sharedNotes.isNotEmpty())
+        sharedNotes.forEach { note ->
             val colors = note.sharedOccupants.map { it.colorHex }
             assertEquals("Each chord needs its own sector colour", colors.size, colors.toSet().size)
             assertEquals(
@@ -57,22 +58,6 @@ class TriadSequenceTest {
                 note.sharedOccupants.map { it.slotIndex }.sorted()
             )
         }
-    }
-
-    @Test
-    fun allInversionShowsOneTonicOnFirstStringPerChord() {
-        val notes = TriadSequenceAggregator.aggregate(fiveSlots, GuitarTuning.STANDARD)
-
-        fiveSlots.forEach { slot ->
-            val tonicNotes = notes.filter { note ->
-                note.stringNumber == 1 && note.sharedOccupants.any {
-                    it.slotId == slot.id && it.role == TriadRole.ROOT
-                }
-            }
-            assertEquals("Expected one tonic on string 1 for ${slot.id}", 1, tonicNotes.size)
-        }
-        assertEquals(5, notes.flatMap { it.sharedOccupants }.map { it.slotId }.distinct().size)
-        assertTrue("Expected at most one 3-note voicing per chord, got ${notes.size}", notes.size <= 15)
     }
 
     @Test
@@ -101,8 +86,8 @@ class TriadSequenceTest {
     fun allInversionStaysReadableWithFiveChords() {
         val aggregatedNotes = TriadSequenceAggregator.aggregate(fiveSlots, GuitarTuning.STANDARD)
         assertTrue(aggregatedNotes.isNotEmpty())
-        // One representative voicing with the tonic on string 1 x 3 notes x 5 chords.
-        assertTrue("Expected a bounded number of badges, got ${aggregatedNotes.size}", aggregatedNotes.size <= 15)
+        // One representative voicing per inversion (3) x 3 notes x 5 chords.
+        assertTrue("Expected a bounded number of badges, got ${aggregatedNotes.size}", aggregatedNotes.size <= 45)
 
         val allOccupantSlotIds = aggregatedNotes.flatMap { it.sharedOccupants }.map { it.slotId }.toSet()
         assertTrue(allOccupantSlotIds.size <= 5)
