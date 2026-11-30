@@ -94,6 +94,8 @@ class UiStrings(private val language: UiLanguage) {
     val presets get() = if (language == UiLanguage.ITALIAN) "PRESET" else "Presets"
     val rename get() = if (language == UiLanguage.ITALIAN) "Rinomina" else "Rename"
     val delete get() = if (language == UiLanguage.ITALIAN) "Elimina" else "Delete"
+    val loadPreset get() = if (language == UiLanguage.ITALIAN) "Carica preset" else "Load preset"
+    val presetActions get() = if (language == UiLanguage.ITALIAN) "Azioni preset" else "Preset actions"
     val cancel get() = if (language == UiLanguage.ITALIAN) "Annulla" else "Cancel"
     val renamePreset get() = if (language == UiLanguage.ITALIAN) "Rinomina preset" else "Rename preset"
     val presetName get() = if (language == UiLanguage.ITALIAN) "Nome del preset" else "Preset name"

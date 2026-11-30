@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,12 +20,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import com.dedio.fretboardstudio.model.UiLanguage
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -96,6 +98,7 @@ fun ChordToolsPanel(
 private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
     val strings = UiStrings(state.language)
     val expandedSlotId = state.expandedSlotId
+    val openPresetMenuId = remember { mutableStateOf<String?>(null) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp),
@@ -163,7 +166,7 @@ private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
                 }
 
                 state.savedPresets.forEach { preset ->
-                    Column(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
@@ -171,7 +174,8 @@ private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
                             .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
                             .clickable { viewModel.loadPreset(preset) }
                             .padding(horizontal = 8.dp, vertical = 6.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = preset.name,
@@ -180,54 +184,73 @@ private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
                             fontWeight = FontWeight.Medium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.weight(1f)
                         )
-                        Row(
-                            modifier = Modifier.horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(2.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        PanelChip(
+                            text = "▶",
+                            selected = false,
+                            modifier = Modifier.size(36.dp).semantics {
+                                contentDescription = strings.loadPreset + " " + preset.name
+                            }
                         ) {
+                            viewModel.loadPreset(preset)
+                        }
+                        Box {
                             PanelChip(
-                                text = "↑",
-                                selected = false,
-                                modifier = Modifier.size(36.dp).semantics { contentDescription = strings.movePresetUp }
+                                text = "⋮",
+                                selected = openPresetMenuId.value == preset.id,
+                                modifier = Modifier.size(36.dp).semantics {
+                                    contentDescription = strings.presetActions + " " + preset.name
+                                }
                             ) {
-                                viewModel.movePreset(preset.id, -1)
+                                openPresetMenuId.value = preset.id
                             }
-                            PanelChip(
-                                text = "↓",
-                                selected = false,
-                                modifier = Modifier.size(36.dp).semantics { contentDescription = strings.movePresetDown }
+                            DropdownMenu(
+                                expanded = openPresetMenuId.value == preset.id,
+                                onDismissRequest = { openPresetMenuId.value = null }
                             ) {
-                                viewModel.movePreset(preset.id, 1)
-                            }
-                            PanelChip(
-                                text = "⧉",
-                                selected = false,
-                                modifier = Modifier.size(36.dp).semantics { contentDescription = strings.duplicatePreset }
-                            ) {
-                                viewModel.duplicatePreset(preset.id)
-                            }
-                            PanelChip(
-                                text = "💾",
-                                selected = false,
-                                modifier = Modifier.size(36.dp).semantics { contentDescription = strings.updatePreset }
-                            ) {
-                                viewModel.updatePresetWithCurrentSequence(preset.id)
-                            }
-                            PanelChip(
-                                text = "✏️",
-                                selected = false,
-                                modifier = Modifier.size(36.dp).semantics { contentDescription = strings.rename }
-                            ) {
-                                viewModel.startRenamingPreset(preset.id, preset.name)
-                            }
-                            PanelChip(
-                                text = "✕",
-                                selected = false,
-                                modifier = Modifier.size(36.dp).semantics { contentDescription = strings.delete + " " + preset.name }
-                            ) {
-                                viewModel.requestDeletePreset(preset.id)
+                                DropdownMenuItem(
+                                    text = { Text(strings.movePresetUp) },
+                                    onClick = {
+                                        viewModel.movePreset(preset.id, -1)
+                                        openPresetMenuId.value = null
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(strings.movePresetDown) },
+                                    onClick = {
+                                        viewModel.movePreset(preset.id, 1)
+                                        openPresetMenuId.value = null
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(strings.duplicatePreset) },
+                                    onClick = {
+                                        viewModel.duplicatePreset(preset.id)
+                                        openPresetMenuId.value = null
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(strings.updatePreset) },
+                                    onClick = {
+                                        viewModel.updatePresetWithCurrentSequence(preset.id)
+                                        openPresetMenuId.value = null
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(strings.rename) },
+                                    onClick = {
+                                        viewModel.startRenamingPreset(preset.id, preset.name)
+                                        openPresetMenuId.value = null
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(strings.delete) },
+                                    onClick = {
+                                        viewModel.requestDeletePreset(preset.id)
+                                        openPresetMenuId.value = null
+                                    }
+                                )
                             }
                         }
                     }
