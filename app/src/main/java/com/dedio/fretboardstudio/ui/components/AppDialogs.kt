@@ -13,6 +13,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,9 +32,11 @@ fun SettingsDialog(
     currentNotation: NoteNotation,
     currentLanguage: UiLanguage,
     currentTheme: VisualTheme,
+    currentLeftHanded: Boolean,
     onNotationChange: (NoteNotation) -> Unit,
     onLanguageChange: (UiLanguage) -> Unit,
     onThemeChange: (VisualTheme) -> Unit,
+    onLeftHandedChange: (Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
     val strings = UiStrings(currentLanguage)
@@ -109,6 +112,27 @@ fun SettingsDialog(
                         Text(
                             if (notation == NoteNotation.ITALIAN) strings.italianNotation else strings.englishNotation,
                             fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
+                HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                SettingsSectionTitle(strings.leftHanded)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Switch(
+                        checked = currentLeftHanded,
+                        onCheckedChange = onLeftHandedChange
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Column(Modifier.clickable { onLeftHandedChange(!currentLeftHanded) }) {
+                        Text(strings.leftHanded, fontWeight = FontWeight.Bold)
+                        Text(
+                            strings.leftHandedDescription,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.Gray
                         )
                     }
                 }

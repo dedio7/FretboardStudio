@@ -34,6 +34,7 @@ class SettingsRepositoryTest {
         assertEquals(DotLabelMode.NOTES, settings.dotLabelMode)
         assertFalse(settings.showTuningNotes)
         assertFalse(settings.highlightTonic)
+        assertFalse(settings.isLeftHanded)
         assertEquals(MetronomeUiState.DEFAULT_BPM, settings.metronomeBpm)
         assertEquals(MetronomeMeter.FOUR_FOUR, settings.metronomeMeter)
         assertEquals(0, settings.metronomeAccentBeat)
@@ -55,6 +56,7 @@ class SettingsRepositoryTest {
                 dotLabelMode = DotLabelMode.INTERVALS,
                 showTuningNotes = true,
                 highlightTonic = true,
+                isLeftHanded = true,
                 metronomeBpm = 132,
                 metronomeMeter = MetronomeMeter.SIX_EIGHT,
                 metronomeAccentBeat = 3,
@@ -70,6 +72,7 @@ class SettingsRepositoryTest {
         assertEquals(DotLabelMode.INTERVALS, storage.saved.dotLabelMode)
         assertTrue(storage.saved.showTuningNotes)
         assertTrue(storage.saved.highlightTonic)
+        assertTrue(storage.saved.isLeftHanded)
         assertEquals(132, storage.saved.metronomeBpm)
         assertEquals(MetronomeMeter.SIX_EIGHT, storage.saved.metronomeMeter)
         assertEquals(3, storage.saved.metronomeAccentBeat)

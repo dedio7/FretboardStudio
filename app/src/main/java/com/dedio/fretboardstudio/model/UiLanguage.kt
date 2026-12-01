@@ -21,6 +21,9 @@ class UiStrings(private val language: UiLanguage) {
     val rootNote get() = if (language == UiLanguage.ITALIAN) "TONICA" else "ROOT NOTE"
     val visualTheme get() = if (language == UiLanguage.ITALIAN) "TEMA VISIVO" else "VISUAL THEME"
     val appLanguage get() = if (language == UiLanguage.ITALIAN) "LINGUA DELL’APP" else "APP LANGUAGE"
+    val leftHanded get() = if (language == UiLanguage.ITALIAN) "MANCINO" else "LEFT-HANDED"
+    val leftHandedDescription get() =
+        if (language == UiLanguage.ITALIAN) "Inverti l’ordine delle corde sul manico" else "Reverse the string order on the fretboard"
     val noteNotation get() = if (language == UiLanguage.ITALIAN) "NOMENCLATURA DELLE NOTE" else "NOTE NAMING"
     val italianNotation get() = if (language == UiLanguage.ITALIAN) "Italiana / Latina (DO, RE, MI...)" else "Italian / Latin (DO, RE, MI...)"
     val englishNotation get() = if (language == UiLanguage.ITALIAN) "Anglosassone (C, D, E...)" else "English (C, D, E...)"

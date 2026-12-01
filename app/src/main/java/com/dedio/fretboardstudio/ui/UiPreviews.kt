@@ -47,9 +47,11 @@ private fun SettingsDialogPreview() {
             currentNotation = NoteNotation.ITALIAN,
             currentLanguage = UiLanguage.ITALIAN,
             currentTheme = VisualTheme.DEFAULT,
+            currentLeftHanded = false,
             onNotationChange = {},
             onLanguageChange = {},
             onThemeChange = {},
+            onLeftHandedChange = {},
             onDismiss = {}
         )
     }

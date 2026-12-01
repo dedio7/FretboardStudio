@@ -48,7 +48,7 @@ L'app non integra:
 L'app salva sul dispositivo, nelle `SharedPreferences` private dell'applicazione:
 
 - i **preset di accordi** creati o modificati dall'utente (`fretboard_presets_prefs`);
-- le **impostazioni dell'interfaccia** (`fretboard_settings_prefs`): lingua, nomenclatura delle note, tema visivo, accordatura, etichetta dei punti sul manico, visualizzazione di tutte le note dell'accordatura, evidenziazione della tonica e impostazioni del metronomo (BPM, metro, accento, visibilità e pannello dei controlli).
+- le **impostazioni dell'interfaccia** (`fretboard_settings_prefs`): lingua, nomenclatura delle note, tema visivo, accordatura, etichetta dei punti sul manico, visualizzazione di tutte le note dell'accordatura, evidenziazione della tonica, orientamento mancino del manico e impostazioni del metronomo (BPM, metro, accento, visibilità e pannello dei controlli).
 
 Questi dati restano esclusivamente sul dispositivo e non vengono inviati a server né condivisi con terze parti. Alla prima installazione la lingua predefinita è l'inglese; la scelta dell'utente viene poi mantenuta tra i riavvii.
 
@@ -128,7 +128,7 @@ The app does not include:
 The app stores on the device, in its private `SharedPreferences`:
 
 - **chord presets** created or edited by the user (`fretboard_presets_prefs`);
-- **interface settings** (`fretboard_settings_prefs`): language, note naming, visual theme, tuning, fretboard dot labels, display of all tuning notes, tonic highlight and metronome settings (BPM, meter, accent, visibility and controls panel).
+- **interface settings** (`fretboard_settings_prefs`): language, note naming, visual theme, tuning, fretboard dot labels, display of all tuning notes, tonic highlight, left-handed fretboard orientation and metronome settings (BPM, meter, accent, visibility and controls panel).
 
 This data stays on the device only and is never sent to a server or shared with third parties. On a fresh install the default language is English; the user's choice is then kept across restarts.
 

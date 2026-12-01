@@ -673,3 +673,4 @@ private fun PanelChip(text: String, selected: Boolean, modifier: Modifier = Modi
         overflow = TextOverflow.Ellipsis
     )
 }
+

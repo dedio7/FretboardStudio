@@ -161,21 +161,41 @@ object TriadCalculator {
         maxFret: Int = GuitarConstants.TOTAL_FRETS
     ): List<TriadVoicing> {
         require(stringSet.size == 3) { "String set must contain exactly 3 strings" }
-        val sLow = stringSet[0]
-        val sMid = stringSet[1]
-        val sHigh = stringSet[2]
 
         val rootSemi = rootPitch.semitone
         val thirdSemi = (rootSemi + triadType.intervals[1]) % 12
         val fifthSemi = (rootSemi + triadType.intervals[2]) % 12
-
-        val voicings = mutableListOf<TriadVoicing>()
-
         val inversionConfigs = listOf(
             Triple(TriadInversion.ROOT_POSITION, listOf(rootSemi, thirdSemi, fifthSemi), listOf(TriadRole.ROOT, TriadRole.THIRD, TriadRole.FIFTH)),
             Triple(TriadInversion.FIRST_INVERSION, listOf(thirdSemi, fifthSemi, rootSemi), listOf(TriadRole.THIRD, TriadRole.FIFTH, TriadRole.ROOT)),
             Triple(TriadInversion.SECOND_INVERSION, listOf(fifthSemi, rootSemi, thirdSemi), listOf(TriadRole.FIFTH, TriadRole.ROOT, TriadRole.THIRD))
         )
+
+        val tight = collectVoicings(stringSet, inversionConfigs, tuning, maxFret, maxSpan = 3)
+        val missing = inversionConfigs.map { it.first }.filter { inversion ->
+            tight.none { it.inversion == inversion }
+        }
+        val relaxed = if (missing.isEmpty()) {
+            emptyList()
+        } else {
+            collectVoicings(stringSet, inversionConfigs, tuning, maxFret, maxSpan = 4)
+                .filter { it.inversion in missing }
+        }
+
+        return (tight + relaxed).sortedBy { it.minFret }
+    }
+
+    private fun collectVoicings(
+        stringSet: List<Int>,
+        inversionConfigs: List<Triple<TriadInversion, List<Int>, List<TriadRole>>>,
+        tuning: GuitarTuning,
+        maxFret: Int,
+        maxSpan: Int
+    ): List<TriadVoicing> {
+        val sLow = stringSet[0]
+        val sMid = stringSet[1]
+        val sHigh = stringSet[2]
+        val voicings = mutableListOf<TriadVoicing>()
 
         for ((inv, targetSemis, roles) in inversionConfigs) {
             val fretsLow = getFretsForPitch(sLow, targetSemis[0], tuning, maxFret)
@@ -188,11 +208,10 @@ object TriadCalculator {
                         val frets = listOf(fL, fM, fH)
                         val minF = frets.minOrNull() ?: 0
                         val maxF = frets.maxOrNull() ?: 0
-
                         val nonZeroFrets = frets.filter { it > 0 }
                         val span = if (nonZeroFrets.isNotEmpty()) nonZeroFrets.max() - nonZeroFrets.min() else 0
 
-                        if (span <= 3 && (maxF - minF <= 4 || minF == 0 && maxF <= 4)) {
+                        if (span <= maxSpan && (maxF - minF <= 4 || minF == 0 && maxF <= 4)) {
                             val notes = listOf(
                                 createFretNote(sLow, fL, roles[0], tuning),
                                 createFretNote(sMid, fM, roles[1], tuning),
@@ -212,8 +231,7 @@ object TriadCalculator {
                 }
             }
         }
-
-        return voicings.sortedBy { it.minFret }
+        return voicings
     }
 
     /**

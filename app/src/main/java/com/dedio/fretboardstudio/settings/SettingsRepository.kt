@@ -19,6 +19,7 @@ data class AppSettings(
     val dotLabelMode: DotLabelMode = DotLabelMode.NOTES,
     val showTuningNotes: Boolean = false,
     val highlightTonic: Boolean = false,
+    val isLeftHanded: Boolean = false,
     val metronomeBpm: Int = MetronomeUiState.DEFAULT_BPM,
     val metronomeMeter: MetronomeMeter = MetronomeMeter.FOUR_FOUR,
     /** Zero-based accent, or null when the accent is off. */
@@ -63,6 +64,7 @@ private class SharedPreferencesSettingsStorage(context: Context) : SettingsStora
         dotLabelMode = getEnum(KEY_DOT_LABEL_MODE, DotLabelMode.NOTES),
         showTuningNotes = prefs.getBoolean(KEY_SHOW_TUNING_NOTES, false),
         highlightTonic = prefs.getBoolean(KEY_HIGHLIGHT_TONIC, false),
+        isLeftHanded = prefs.getBoolean(KEY_LEFT_HANDED, false),
         metronomeBpm = prefs.getInt(KEY_METRONOME_BPM, MetronomeUiState.DEFAULT_BPM),
         metronomeMeter = getEnum(KEY_METRONOME_METER, MetronomeMeter.FOUR_FOUR),
         metronomeAccentBeat = prefs.getInt(KEY_METRONOME_ACCENT, 0).let { if (it < 0) null else it },
@@ -81,6 +83,7 @@ private class SharedPreferencesSettingsStorage(context: Context) : SettingsStora
             putString(KEY_DOT_LABEL_MODE, value.dotLabelMode.name)
             putBoolean(KEY_SHOW_TUNING_NOTES, value.showTuningNotes)
             putBoolean(KEY_HIGHLIGHT_TONIC, value.highlightTonic)
+            putBoolean(KEY_LEFT_HANDED, value.isLeftHanded)
             putInt(KEY_METRONOME_BPM, value.metronomeBpm)
             putString(KEY_METRONOME_METER, value.metronomeMeter.name)
             putInt(KEY_METRONOME_ACCENT, value.metronomeAccentBeat ?: -1)
@@ -103,6 +106,7 @@ private class SharedPreferencesSettingsStorage(context: Context) : SettingsStora
         const val KEY_DOT_LABEL_MODE = "key_dot_label_mode"
         const val KEY_SHOW_TUNING_NOTES = "key_show_tuning_notes"
         const val KEY_HIGHLIGHT_TONIC = "key_highlight_tonic"
+        const val KEY_LEFT_HANDED = "key_left_handed"
         const val KEY_METRONOME_BPM = "key_metronome_bpm"
         const val KEY_METRONOME_METER = "key_metronome_meter"
         const val KEY_METRONOME_ACCENT = "key_metronome_accent"

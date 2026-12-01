@@ -25,7 +25,6 @@ data class ChordDiagram(
     // 6 integers for finger numbers (1=Index, 2=Middle, 3=Ring, 4=Pinky, 0=None)
     val fingerHints: List<Int>,
     val barreFret: Int? = null,
-    val cagedShape: CagedShape? = null,
     val positionLabel: String = ""
 )
 
@@ -70,11 +69,12 @@ object ChordDictionaryRepository {
         val shift = root.semitone
         val chordId = typeInfo.id
         val isMinor = typeInfo.intervals.getOrNull(1) == 3
+        val isStandardTuning = tuning == GuitarTuning.STANDARD
 
         val diagrams = mutableListOf<ChordDiagram>()
 
-        // Check if there is an open position for C, A, E, G, D shapes:
-        if (shift == 0) { // C (DO)
+        // Curated open shapes are only valid for the tuning they were written for.
+        if (isStandardTuning && shift == 0) { // C (DO)
             val openFrets = when (chordId) {
                 "min" -> listOf(-1, 3, 5, 5, 4, 3)
                 "dim" -> listOf(-1, 3, 4, 5, 4, -1)
@@ -95,18 +95,17 @@ object ChordDictionaryRepository {
                 "m9" -> listOf(-1, 3, 1, 3, 3, 3)
                 else -> listOf(-1, 3, 2, 0, 1, 0)
             }
-            val posLabel = if (chordId == "min") "Posizione Aperta (Cm-Shape)" else if (chordId != "maj") "Posizione Aperta ($chordId-Shape)" else "Posizione Aperta (C-Shape)"
+            val posLabel = "Posizione Aperta"
             diagrams.add(
                 ChordDiagram(
                     title = fullTitle,
                     baseFret = 1,
                     stringFrets = openFrets,
                     fingerHints = listOf(0, 3, 2, 0, 1, 0),
-                    cagedShape = CagedShape.C_SHAPE,
                     positionLabel = posLabel
                 )
             )
-        } else if (shift == 9) { // A (LA)
+        } else if (isStandardTuning && shift == 9) { // A (LA)
             val openFrets = when (chordId) {
                 "min" -> listOf(-1, 0, 2, 2, 1, 0)
                 "dim" -> listOf(-1, 0, 1, 2, 1, 0)
@@ -127,18 +126,17 @@ object ChordDictionaryRepository {
                 "m9" -> listOf(-1, 0, 2, 0, 0, 0)
                 else -> listOf(-1, 0, 2, 2, 2, 0)
             }
-            val posLabel = if (chordId == "min") "Posizione Aperta (Am-Shape)" else if (chordId != "maj") "Posizione Aperta ($chordId-Shape)" else "Posizione Aperta (A-Shape)"
+            val posLabel = "Posizione Aperta"
             diagrams.add(
                 ChordDiagram(
                     title = fullTitle,
                     baseFret = 1,
                     stringFrets = openFrets,
                     fingerHints = listOf(0, 0, 1, 2, 3, 0),
-                    cagedShape = CagedShape.A_SHAPE,
                     positionLabel = posLabel
                 )
             )
-        } else if (shift == 4) { // E (MI)
+        } else if (isStandardTuning && shift == 4) { // E (MI)
             val openFrets = when (chordId) {
                 "min" -> listOf(0, 2, 2, 0, 0, 0)
                 "dim" -> listOf(0, 1, 2, 3, 2, 0)
@@ -159,18 +157,17 @@ object ChordDictionaryRepository {
                 "m9" -> listOf(0, 2, 0, 0, 0, 2)
                 else -> listOf(0, 2, 2, 1, 0, 0)
             }
-            val posLabel = if (chordId == "min") "Posizione Aperta (Em-Shape)" else if (chordId != "maj") "Posizione Aperta ($chordId-Shape)" else "Posizione Aperta (E-Shape)"
+            val posLabel = "Posizione Aperta"
             diagrams.add(
                 ChordDiagram(
                     title = fullTitle,
                     baseFret = 1,
                     stringFrets = openFrets,
                     fingerHints = listOf(0, 2, 3, 1, 0, 0),
-                    cagedShape = CagedShape.E_SHAPE,
                     positionLabel = posLabel
                 )
             )
-        } else if (shift == 7) { // G (SOL)
+        } else if (isStandardTuning && shift == 7) { // G (SOL)
             val openFrets = when (chordId) {
                 "min" -> listOf(3, 1, 0, 0, 3, 3)
                 "dim" -> listOf(3, 4, 5, 6, 5, 3)
@@ -191,18 +188,17 @@ object ChordDictionaryRepository {
                 "m9" -> listOf(3, 1, 3, 3, 3, 3)
                 else -> listOf(3, 2, 0, 0, 0, 3)
             }
-            val posLabel = if (chordId == "min") "Posizione Aperta (Gm-Shape)" else if (chordId != "maj") "Posizione Aperta ($chordId-Shape)" else "Posizione Aperta (G-Shape)"
+            val posLabel = "Posizione Aperta"
             diagrams.add(
                 ChordDiagram(
                     title = fullTitle,
                     baseFret = 1,
                     stringFrets = openFrets,
                     fingerHints = listOf(2, 1, 0, 0, 0, 3),
-                    cagedShape = CagedShape.G_SHAPE,
                     positionLabel = posLabel
                 )
             )
-        } else if (shift == 2) { // D (RE)
+        } else if (isStandardTuning && shift == 2) { // D (RE)
             val openFrets = when (chordId) {
                 "min" -> listOf(-1, -1, 0, 2, 3, 1)
                 "dim" -> listOf(-1, -1, 0, 1, 3, 1)
@@ -223,24 +219,23 @@ object ChordDictionaryRepository {
                 "m9" -> listOf(-1, -1, 0, 2, 1, 3)
                 else -> listOf(-1, -1, 0, 2, 3, 2)
             }
-            val posLabel = if (chordId == "min") "Posizione Aperta (Dm-Shape)" else if (chordId != "maj") "Posizione Aperta ($chordId-Shape)" else "Posizione Aperta (D-Shape)"
+            val posLabel = "Posizione Aperta"
             diagrams.add(
                 ChordDiagram(
                     title = fullTitle,
                     baseFret = 1,
                     stringFrets = openFrets,
                     fingerHints = listOf(0, 0, 0, 1, 3, 2),
-                    cagedShape = CagedShape.D_SHAPE,
                     positionLabel = posLabel
                 )
             )
         }
 
-        // CAGED Barre Shapes for all keys:
+        // Barre shapes for all keys:
 
-        // 1. A-Shape Barre (Root on 5th string A)
+        // 1. Barre with the root on the 5th string
         val aFret = (shift - 9 + 12) % 12
-        if (aFret in 1..12) {
+        if (isStandardTuning && aFret in 1..12) {
             val aFrets = when (chordId) {
                 "min" -> listOf(-1, aFret, aFret + 2, aFret + 2, aFret + 1, aFret)
                 "dim" -> listOf(-1, aFret, aFret + 1, aFret + 2, aFret + 1, aFret)
@@ -268,15 +263,14 @@ object ChordDictionaryRepository {
                     stringFrets = aFrets,
                     fingerHints = listOf(0, 1, 2, 3, 4, 1),
                     barreFret = aFret,
-                    cagedShape = CagedShape.A_SHAPE,
-                    positionLabel = "Barrè Tasto $aFret (Forma A)"
+                    positionLabel = "Barrè Tasto $aFret · corda 5"
                 )
             )
         }
 
-        // 2. E-Shape Barre (Root on 6th string E)
+        // 2. Barre with the root on the 6th string
         val eFret = (shift - 4 + 12) % 12
-        if (eFret in 1..12) {
+        if (isStandardTuning && eFret in 1..12) {
             val eFrets = when (chordId) {
                 "min" -> listOf(eFret, eFret + 2, eFret + 2, eFret, eFret, eFret)
                 "dim" -> listOf(eFret, eFret + 2, eFret + 2, eFret, eFret - 1, eFret)
@@ -304,15 +298,14 @@ object ChordDictionaryRepository {
                     stringFrets = eFrets,
                     fingerHints = listOf(1, 3, 4, 2, 1, 1),
                     barreFret = eFret,
-                    cagedShape = CagedShape.E_SHAPE,
-                    positionLabel = "Barrè Tasto $eFret (Forma E)"
+                    positionLabel = "Barrè Tasto $eFret · corda 6"
                 )
             )
         }
 
-        // 3. C-Shape Barre (Root on 5th string)
+        // 3. Barre with the root on the 5th string, alternate voicing
         val cFret = (shift - 0 + 12) % 12
-        if (cFret in 1..12 && chordId == "maj") {
+        if (isStandardTuning && cFret in 1..12 && chordId == "maj") {
             diagrams.add(
                 ChordDiagram(
                     title = fullTitle,
@@ -320,15 +313,14 @@ object ChordDictionaryRepository {
                     stringFrets = listOf(-1, cFret + 3, cFret + 2, cFret, cFret + 1, cFret),
                     fingerHints = listOf(0, 4, 3, 1, 2, 1),
                     barreFret = cFret,
-                    cagedShape = CagedShape.C_SHAPE,
-                    positionLabel = "Barrè Tasto $cFret (Forma C)"
+                    positionLabel = "Barrè Tasto $cFret · corda 5"
                 )
             )
         }
 
-        // 4. D-Shape Barre (Root on 4th string)
+        // 4. Barre with the root on the 4th string
         val dFret = (shift - 2 + 12) % 12
-        if (dFret in 1..12) {
+        if (isStandardTuning && dFret in 1..12) {
             val dFrets = when (chordId) {
                 "min" -> listOf(-1, -1, dFret, dFret + 2, dFret + 3, dFret + 1)
                 "dim" -> listOf(-1, -1, dFret, dFret + 1, dFret + 3, dFret + 1)
@@ -343,13 +335,137 @@ object ChordDictionaryRepository {
                     baseFret = dFret,
                     stringFrets = dFrets,
                     fingerHints = listOf(0, 0, 1, 2, 4, if (isMinor) 1 else 3),
-                    cagedShape = CagedShape.D_SHAPE,
-                    positionLabel = "Posizione Tasto $dFret (Forma D)"
+                    positionLabel = "Posizione Tasto $dFret · corda 4"
                 )
             )
         }
 
-        return diagrams.distinctBy { it.positionLabel }
+        val requiredPitches = requiredPitches(root, typeInfo)
+        val validCurated = diagrams.filter { diagram ->
+            val sounded = soundedPitches(diagram.stringFrets, tuning)
+            root.semitone in sounded && sounded.containsAll(requiredPitches) && (sounded - requiredPitches).isEmpty()
+        }
+        val generated = generateDiagramsForTuning(root, typeInfo, tuning, notation, requiredPitches)
+
+        return (validCurated + generated).distinctBy { it.positionLabel }
+    }
+
+    private fun requiredPitches(root: Pitch, typeInfo: ChordTypeInfo): Set<Int> =
+        typeInfo.intervals.map { (root.semitone + it) % 12 }.toSet()
+
+    private fun soundedPitches(frets: List<Int>, tuning: GuitarTuning): Set<Int> {
+        val strings = tuning.getStringInfoList()
+        return frets.mapIndexedNotNull { index, fret ->
+            if (fret < 0) null else {
+                val open = strings.first { it.stringNumber == 6 - index }.openPitch.semitone
+                (open + fret) % 12
+            }
+        }.toSet()
+    }
+
+    /**
+     * Builds correct, ergonomic diagrams when the curated standard-tuning shapes cannot be
+     * reused (alternate tunings, or curated shapes with wrong notes). Each diagram is anchored
+     * on a root, limited to a five-fret window and checked against every chord tone.
+     */
+    private fun generateDiagramsForTuning(
+        root: Pitch,
+        typeInfo: ChordTypeInfo,
+        tuning: GuitarTuning,
+        notation: NoteNotation,
+        requiredPitches: Set<Int>
+    ): List<ChordDiagram> {
+        val strings = tuning.getStringInfoList().associateBy { it.stringNumber }
+        val maxFret = GuitarConstants.TOTAL_FRETS
+        val generated = mutableListOf<ChordDiagram>()
+        val title = "${root.getDisplayName(notation)} ${typeInfo.symbol}".trim()
+        val minimumPlayedStrings = minOf(6, maxOf(4, requiredPitches.size))
+
+        for (anchorString in 6 downTo 1) {
+            val anchorOpen = strings.getValue(anchorString).openPitch.semitone
+            for (anchorFret in 0..12) {
+                if ((anchorOpen + anchorFret) % 12 != root.semitone) continue
+
+                val windowStart = maxOf(0, anchorFret - 1)
+                val windowEnd = minOf(maxFret, anchorFret + 4)
+                val candidates = (6 downTo 1).map { stringNumber ->
+                    val open = strings.getValue(stringNumber).openPitch.semitone
+                    val matching = (windowStart..windowEnd).filter { fret ->
+                        (open + fret) % 12 in requiredPitches
+                    }
+                    if (stringNumber == anchorString) listOf(anchorFret) else listOf(-1) + matching
+                }
+
+                val assignments = mutableListOf<List<Int>>()
+                fun collect(index: Int, current: MutableList<Int>, covered: MutableSet<Int>) {
+                    if (index == candidates.size) {
+                        if (covered.containsAll(requiredPitches)) assignments.add(current.toList())
+                        return
+                    }
+                    for (fret in candidates[index]) {
+                        val pitch = if (fret < 0) null else {
+                            (strings.getValue(6 - index).openPitch.semitone + fret) % 12
+                        }
+                        val added = pitch != null && covered.add(pitch)
+                        current.add(fret)
+                        collect(index + 1, current, covered)
+                        current.removeAt(current.lastIndex)
+                        if (added) covered.remove(pitch)
+                    }
+                }
+                collect(0, mutableListOf(), mutableSetOf())
+
+                assignments
+                    .filter { it.count { fret -> fret >= 0 } >= minimumPlayedStrings }
+                    .map { frets ->
+                        val played = frets.filter { it >= 0 }
+                        val span = (played.maxOrNull() ?: 0) - (played.minOrNull() ?: 0)
+                        val score = played.size * 1000 - span * 100 - played.sum()
+                        frets to score
+                    }
+                    .sortedByDescending { it.second }
+                    .take(2)
+                    .forEach { (frets, _) ->
+                        generated.add(
+                            buildDiagram(frets, title, anchorString, anchorFret)
+                        )
+                    }
+            }
+        }
+        return generated
+    }
+
+    private fun buildDiagram(
+        frets: List<Int>,
+        title: String,
+        anchorString: Int,
+        anchorFret: Int
+    ): ChordDiagram {
+        val played = frets.mapIndexedNotNull { index, fret -> if (fret >= 0) index to fret else null }
+        val baseFret = (played.minOf { it.second }).coerceAtLeast(1)
+        val barreFret = played.groupingBy { it.second }.eachCount()
+            .filter { it.value >= 2 }.keys.minOrNull()
+        var nextFinger = 2
+        val fingerHints = frets.map { fret ->
+            when {
+                fret < 0 -> 0
+                fret == barreFret -> 1
+                else -> minOf(nextFinger++, 4)
+            }
+        }
+        val positionLabel = when {
+            anchorFret == 0 -> "Posizione Aperta"
+            barreFret != null -> "Barrè Tasto $barreFret · corda $anchorString"
+            else -> "Posizione Tasto $baseFret · corda $anchorString"
+        }
+        return ChordDiagram(
+            title = title,
+            baseFret = baseFret,
+            stringFrets = frets,
+            fingerHints = fingerHints,
+            barreFret = barreFret,
+            positionLabel = positionLabel
+        )
     }
 
     private fun getPowerchordDiagrams(root: Pitch, tuning: GuitarTuning, notation: NoteNotation): List<ChordDiagram> {

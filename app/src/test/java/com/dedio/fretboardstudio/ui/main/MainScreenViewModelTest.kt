@@ -57,6 +57,7 @@ class MainScreenViewModelTest {
                     dotLabelMode = DotLabelMode.INTERVALS,
                     showTuningNotes = true,
                     highlightTonic = true,
+                    isLeftHanded = true,
                 )
             )
         )
@@ -69,6 +70,7 @@ class MainScreenViewModelTest {
         assertEquals(DotLabelMode.INTERVALS, state.dotLabelMode)
         assertTrue(state.showTuningNotes)
         assertTrue(state.highlightTonic)
+        assertTrue(state.isLeftHanded)
     }
 
     @Test
@@ -84,6 +86,7 @@ class MainScreenViewModelTest {
         viewModel.setDotLabelMode(DotLabelMode.CLEAN)
         viewModel.setShowTuningNotes(true)
         viewModel.setHighlightTonic(true)
+        viewModel.setLeftHanded(true)
 
         assertEquals(UiLanguage.ITALIAN, storage.saved.language)
         assertEquals(NoteNotation.ITALIAN, storage.saved.notation)
@@ -92,6 +95,7 @@ class MainScreenViewModelTest {
         assertEquals(DotLabelMode.CLEAN, storage.saved.dotLabelMode)
         assertTrue(storage.saved.showTuningNotes)
         assertTrue(storage.saved.highlightTonic)
+        assertTrue(storage.saved.isLeftHanded)
     }
 
     @Test

@@ -38,7 +38,7 @@ class ChordDictionaryTest {
             notation = NoteNotation.ITALIAN
         )
         assertTrue(diagrams.all { it.title.startsWith("SOL") })
-        assertTrue(diagrams.any { it.positionLabel.contains("G-Shape") })
+        assertTrue(diagrams.any { it.positionLabel.contains("Posizione Aperta") })
     }
 
     @Test

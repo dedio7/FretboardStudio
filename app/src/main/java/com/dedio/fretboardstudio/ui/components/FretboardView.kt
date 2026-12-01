@@ -59,7 +59,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dedio.fretboardstudio.model.BadgeDisplayMode
-import com.dedio.fretboardstudio.model.CagedShape
 import com.dedio.fretboardstudio.model.ChordOccupant
 import com.dedio.fretboardstudio.model.DotLabelMode
 import com.dedio.fretboardstudio.model.FretNote
@@ -90,7 +89,6 @@ fun FretboardView(
     showFingerHints: Boolean,
     lastTappedNote: FretNote?,
     onNoteClick: (FretNote) -> Unit,
-    cagedShape: CagedShape = CagedShape.C_SHAPE,
     tuning: GuitarTuning = GuitarTuning.STANDARD,
     orientation: FretboardOrientation = FretboardOrientation.HORIZONTAL,
     isLeftHanded: Boolean = false,
@@ -111,7 +109,6 @@ fun FretboardView(
             lastTappedNote = lastTappedNote,
             onNoteClick = onNoteClick,
             modifier = modifier,
-            cagedShape = cagedShape,
             tuning = tuning,
             isLeftHanded = isLeftHanded,
             highlightSelectedString = highlightSelectedString,
@@ -131,7 +128,6 @@ fun FretboardView(
             lastTappedNote = lastTappedNote,
             onNoteClick = onNoteClick,
             modifier = modifier,
-            cagedShape = cagedShape,
             tuning = tuning,
             isLeftHanded = isLeftHanded,
             highlightSelectedString = highlightSelectedString,
@@ -154,7 +150,6 @@ private fun FretboardHorizontalView(
     showFingerHints: Boolean,
     lastTappedNote: FretNote?,
     onNoteClick: (FretNote) -> Unit,
-    cagedShape: CagedShape = CagedShape.C_SHAPE,
     tuning: GuitarTuning = GuitarTuning.STANDARD,
     isLeftHanded: Boolean = false,
     highlightSelectedString: Boolean = true,
@@ -202,7 +197,6 @@ private fun FretboardHorizontalView(
                 topPadding = headerTopPadding,
                 notation = notation,
                 selectedBaseString = selectedBaseString,
-                cagedShape = cagedShape,
                 tuning = tuning,
                 isLeftHanded = isLeftHanded,
                 highlightSelectedString = highlightSelectedString
@@ -362,7 +356,6 @@ private fun FretboardVerticalView(
     showFingerHints: Boolean,
     lastTappedNote: FretNote?,
     onNoteClick: (FretNote) -> Unit,
-    cagedShape: CagedShape = CagedShape.C_SHAPE,
     tuning: GuitarTuning = GuitarTuning.STANDARD,
     isLeftHanded: Boolean = false,
     highlightSelectedString: Boolean = true,
@@ -897,7 +890,6 @@ private fun NeonStringHeaders(
     topPadding: Dp,
     notation: NoteNotation,
     selectedBaseString: Int,
-    cagedShape: CagedShape,
     tuning: GuitarTuning,
     isLeftHanded: Boolean = false,
     highlightSelectedString: Boolean = true
@@ -907,25 +899,6 @@ private fun NeonStringHeaders(
             .padding(top = topPadding - 18.dp, end = 6.dp)
             .width(62.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .padding(bottom = 4.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(Color(cagedShape.colorHex).copy(alpha = 0.25f))
-                .border(1.dp, Color(cagedShape.colorHex), RoundedCornerShape(6.dp))
-                .padding(horizontal = 4.dp, vertical = 2.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "${cagedShape.letter}-SHAPE",
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.Black,
-                    color = Color(cagedShape.colorHex),
-                    fontSize = 9.sp
-                )
-            )
-        }
-
         val strings = tuning.getStringInfoList()
         val orderedStrings = if (isLeftHanded) strings.reversed() else strings
         for (strInfo in orderedStrings) {

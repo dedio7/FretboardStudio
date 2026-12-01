@@ -86,6 +86,7 @@ data class TriadUiState(
             dotLabelMode = settings.dotLabelMode,
             showTuningNotes = settings.showTuningNotes,
             highlightTonic = settings.highlightTonic,
+            isLeftHanded = settings.isLeftHanded,
             visualTheme = settings.theme,
         )
     }
@@ -274,6 +275,11 @@ class TriadViewModel(
     fun setVisualTheme(theme: VisualTheme) {
         _uiState.update { it.copy(visualTheme = theme) }
         savePreference { it.copy(theme = theme) }
+    }
+
+    fun setLeftHanded(leftHanded: Boolean) {
+        _uiState.update { it.copy(isLeftHanded = leftHanded) }
+        savePreference { it.copy(isLeftHanded = leftHanded) }
     }
 
     fun onFretNoteTapped(note: FretNote) {

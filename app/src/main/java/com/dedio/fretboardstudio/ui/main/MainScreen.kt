@@ -155,9 +155,11 @@ fun MainScreen(
                     currentNotation = state.notation,
                     currentLanguage = state.language,
                     currentTheme = state.visualTheme,
+                    currentLeftHanded = state.isLeftHanded,
                     onNotationChange = viewModel::setNotation,
                     onLanguageChange = viewModel::setLanguage,
-                    onThemeChange = viewModel::setVisualTheme
+                    onThemeChange = viewModel::setVisualTheme,
+                    onLeftHandedChange = viewModel::setLeftHanded
                 ) { viewModel.openSettingsDialog(open = false) }
             }
 
