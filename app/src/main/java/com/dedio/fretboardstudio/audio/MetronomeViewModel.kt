@@ -118,7 +118,6 @@ class MetronomeViewModel(
 
     override fun onCleared() {
         release()
-        super.onCleared()
     }
 
     /** Pushes the latest settings into an already running clock without restarting the beat. */

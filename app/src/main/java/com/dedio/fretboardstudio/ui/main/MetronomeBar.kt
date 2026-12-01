@@ -16,7 +16,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -159,10 +161,17 @@ fun MetronomeBar(
                             description = strings.decreaseBpm,
                             modifier = Modifier.size(28.dp)
                         ) { viewModel.adjustBpm(-1) }
-                        Slider(
+                        val bpmRange = MetronomeUiState.MIN_BPM.toFloat()..MetronomeUiState.MAX_BPM.toFloat()
+                        val sliderState = rememberSliderState(
                             value = state.bpm.toFloat(),
+                            trackRange = bpmRange
+                        )
+                        LaunchedEffect(state.bpm) {
+                            sliderState.value = state.bpm.toFloat()
+                        }
+                        Slider(
+                            state = sliderState,
                             onValueChange = { viewModel.setBpm(it.roundToInt()) },
-                            valueRange = MetronomeUiState.MIN_BPM.toFloat()..MetronomeUiState.MAX_BPM.toFloat(),
                             modifier = Modifier.weight(1f)
                         )
                         SmallChip(

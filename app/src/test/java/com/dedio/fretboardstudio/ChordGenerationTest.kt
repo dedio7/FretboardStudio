@@ -112,6 +112,33 @@ class ChordGenerationTest {
     }
 
     @Test
+    fun everyDiagramFitsTheFiveFretWindowDrawnByTheUi() {
+        GuitarTuning.entries.forEach { tuning ->
+            ChordDictionaryRepository.ALL_TYPES.forEach { type ->
+                Pitch.ALL.forEach { root ->
+                    val diagrams = ChordDictionaryRepository.getDiagramsForChord(
+                        root = root, typeInfo = type, notation = NoteNotation.ENGLISH, tuning = tuning
+                    )
+                    diagrams.forEach { diagram ->
+                        diagram.stringFrets.filter { it > 0 }.forEach { fret ->
+                            val relativeFret = if (diagram.baseFret > 1) {
+                                fret - diagram.baseFret + 1
+                            } else {
+                                fret
+                            }
+                            assertTrue(
+                                "${type.id} root ${root.semitone} in ${tuning.name}: " +
+                                    "fret $fret renders at $relativeFret (base ${diagram.baseFret})",
+                                relativeFret in 1..5
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     fun triadVoicingsArePlayableAndMatchTheirInversionForEveryRootTypeAndTuning() {
         val expectedRoles = mapOf(
             TriadInversion.ROOT_POSITION to listOf(0, 1, 2),
@@ -137,7 +164,9 @@ class ChordGenerationTest {
                                 .map { (root.semitone + it) % 12 }
                             assertEquals(expectedPitches, voicing.notes.map { it.pitch.semitone })
                             assertTrue(voicing.notes.all { it.fret in 0..GuitarConstants.TOTAL_FRETS })
-                            assertTrue("Voicing span too wide: $voicing", voicing.maxFret - voicing.minFret <= 4)
+                            val playedFrets = voicing.notes.map { it.fret }.filter { it > 0 }
+                            val span = if (playedFrets.isEmpty()) 0 else playedFrets.max() - playedFrets.min()
+                            assertTrue("Voicing span too wide: $voicing", span <= 12)
                         }
                     }
                 }
@@ -146,14 +175,38 @@ class ChordGenerationTest {
     }
 
     @Test
-    fun triadFormulaUsesTheActualThirdAndFifthForEveryQuality() {
+    fun everySelectableInversionHasAtLeastOneVoicing() {
+        val selectable = TriadInversion.entries.filter { it != TriadInversion.ALL }
+
+        GuitarTuning.entries.forEach { tuning ->
+            Pitch.ALL.forEach { root ->
+                TriadType.entries.forEach { type ->
+                    (3..6).forEach { baseString ->
+                        val voicings = TriadCalculator.findVoicings(
+                            root, type, TriadCalculator.getStringSetForBaseString(baseString), tuning
+                        )
+                        selectable.forEach { inversion ->
+                            assertTrue(
+                                "No ${inversion.name} voicing for ${type.name} root ${root.semitone}, " +
+                                    "string $baseString in ${tuning.name}",
+                                voicings.any { it.inversion == inversion }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun triadFormulaDescribesTheRealIntervalBetweenThirdAndFifth() {
         val fifthLabels = mapOf(
-            TriadType.MAJOR to "5ª Giusta",
-            TriadType.MINOR to "5ª Giusta",
-            TriadType.DIMINISHED to "5ª Diminuita",
-            TriadType.AUGMENTED to "5ª Aumentata",
-            TriadType.SUS2 to "5ª Giusta",
-            TriadType.SUS4 to "5ª Giusta"
+            TriadType.MAJOR to "3ª Minore",
+            TriadType.MINOR to "3ª Maggiore",
+            TriadType.DIMINISHED to "3ª Minore",
+            TriadType.AUGMENTED to "3ª Maggiore",
+            TriadType.SUS2 to "4ª Giusta",
+            TriadType.SUS4 to "2ª Maggiore"
         )
 
         Pitch.ALL.forEach { root ->

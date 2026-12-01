@@ -172,17 +172,22 @@ object TriadCalculator {
         )
 
         val tight = collectVoicings(stringSet, inversionConfigs, tuning, maxFret, maxSpan = 3)
-        val missing = inversionConfigs.map { it.first }.filter { inversion ->
-            tight.none { it.inversion == inversion }
+        val all = tight + collectVoicings(stringSet, inversionConfigs, tuning, maxFret, maxSpan = 4, allowWide = false)
+            .filter { voicing -> tight.none { it.inversion == voicing.inversion } }
+
+        // A selected inversion must never leave an empty fretboard, even in open tunings where
+        // no ergonomic shape exists. Only then allow a wider stretch as a last resort.
+        val stillMissing = inversionConfigs.map { it.first }.filter { inversion ->
+            all.none { it.inversion == inversion }
         }
-        val relaxed = if (missing.isEmpty()) {
+        val lastResort = if (stillMissing.isEmpty()) {
             emptyList()
         } else {
-            collectVoicings(stringSet, inversionConfigs, tuning, maxFret, maxSpan = 4)
-                .filter { it.inversion in missing }
+            collectVoicings(stringSet, inversionConfigs, tuning, maxFret, maxSpan = 12, allowWide = true)
+                .filter { it.inversion in stillMissing }
         }
 
-        return (tight + relaxed).sortedBy { it.minFret }
+        return (all + lastResort).sortedBy { it.minFret }
     }
 
     private fun collectVoicings(
@@ -190,7 +195,8 @@ object TriadCalculator {
         inversionConfigs: List<Triple<TriadInversion, List<Int>, List<TriadRole>>>,
         tuning: GuitarTuning,
         maxFret: Int,
-        maxSpan: Int
+        maxSpan: Int,
+        allowWide: Boolean = false
     ): List<TriadVoicing> {
         val sLow = stringSet[0]
         val sMid = stringSet[1]
@@ -211,7 +217,8 @@ object TriadCalculator {
                         val nonZeroFrets = frets.filter { it > 0 }
                         val span = if (nonZeroFrets.isNotEmpty()) nonZeroFrets.max() - nonZeroFrets.min() else 0
 
-                        if (span <= maxSpan && (maxF - minF <= 4 || minF == 0 && maxF <= 4)) {
+                        val isCompact = maxF - minF <= 4 || (minF == 0 && maxF <= 4)
+                        if (span <= maxSpan && (allowWide || isCompact)) {
                             val notes = listOf(
                                 createFretNote(sLow, fL, roles[0], tuning),
                                 createFretNote(sMid, fM, roles[1], tuning),
@@ -303,19 +310,24 @@ object TriadCalculator {
 
         val summary = "$rootName ${triadType.title} ($rootName - $thirdName - $fifthName)"
 
-        val secondDegree = when (triadType.intervals[1]) {
+        val firstDegreeLabel = when (thirdIntervalSt) {
             2 -> "2ª Maggiore"
             3 -> "3ª Minore"
             4 -> "3ª Maggiore"
             5 -> "4ª Giusta"
             else -> "3ª Maggiore"
         }
-        val interval1Text = "$rootName + $thirdIntervalSt semitoni = $thirdName ($secondDegree)"
-        val interval2Text = "$thirdName + $fifthIntervalSt semitoni = $fifthName (${when {
-            triadType.isDiminishedFifth -> "5ª Diminuita"
-            triadType.isAugmentedFifth -> "5ª Aumentata"
+        val secondDegreeLabel = when (fifthIntervalSt) {
+            2 -> "2ª Maggiore"
+            3 -> "3ª Minore"
+            4 -> "3ª Maggiore"
+            5 -> "4ª Giusta"
+            6 -> "5ª Diminuita"
+            8 -> "5ª Aumentata"
             else -> "5ª Giusta"
-        }})"
+        }
+        val interval1Text = "$rootName + $thirdIntervalSt semitoni = $thirdName ($firstDegreeLabel)"
+        val interval2Text = "$thirdName + $fifthIntervalSt semitoni = $fifthName ($secondDegreeLabel)"
 
         return TriadFormulaDetails(
             rootName = rootName,

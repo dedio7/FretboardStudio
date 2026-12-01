@@ -6,11 +6,12 @@ plugins {
 
 android {
     namespace = "com.dedio.fretboardstudio"
-    compileSdk = 36
+    compileSdk = 37
+    compileSdkMinor = 1
     defaultConfig {
         applicationId = "com.dedio.fretboardstudio"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 4
         versionName = "1.0"
     }

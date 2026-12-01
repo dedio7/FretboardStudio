@@ -343,7 +343,10 @@ object ChordDictionaryRepository {
         val requiredPitches = requiredPitches(root, typeInfo)
         val validCurated = diagrams.filter { diagram ->
             val sounded = soundedPitches(diagram.stringFrets, tuning)
-            root.semitone in sounded && sounded.containsAll(requiredPitches) && (sounded - requiredPitches).isEmpty()
+            root.semitone in sounded &&
+                sounded.containsAll(requiredPitches) &&
+                (sounded - requiredPitches).isEmpty() &&
+                isRenderable(diagram.stringFrets, diagram.baseFret)
         }
         val generated = generateDiagramsForTuning(root, typeInfo, tuning, notation, requiredPitches)
 
@@ -362,6 +365,13 @@ object ChordDictionaryRepository {
             }
         }.toSet()
     }
+
+    /** ChordDiagramView only draws relative frets 1..5. */
+    private fun isRenderable(frets: List<Int>, baseFret: Int): Boolean =
+        frets.filter { it > 0 }.all { fret ->
+            val relativeFret = if (baseFret > 1) fret - baseFret + 1 else fret
+            relativeFret in 1..5
+        }
 
     /**
      * Builds correct, ergonomic diagrams when the curated standard-tuning shapes cannot be
@@ -426,9 +436,10 @@ object ChordDictionaryRepository {
                     .sortedByDescending { it.second }
                     .take(2)
                     .forEach { (frets, _) ->
-                        generated.add(
-                            buildDiagram(frets, title, anchorString, anchorFret)
-                        )
+                        val diagram = buildDiagram(frets, title, anchorString, anchorFret)
+                        if (isRenderable(diagram.stringFrets, diagram.baseFret)) {
+                            generated.add(diagram)
+                        }
                     }
             }
         }
