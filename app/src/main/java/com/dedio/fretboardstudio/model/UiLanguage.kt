@@ -28,6 +28,25 @@ class UiStrings(private val language: UiLanguage) {
     val italianNotation get() = if (language == UiLanguage.ITALIAN) "Italiana / Latina (DO, RE, MI...)" else "Italian / Latin (DO, RE, MI...)"
     val englishNotation get() = if (language == UiLanguage.ITALIAN) "Anglosassone (C, D, E...)" else "English (C, D, E...)"
     val close get() = if (language == UiLanguage.ITALIAN) "Chiudi" else "Close"
+    val circleOfFifths get() = if (language == UiLanguage.ITALIAN) "Circolo delle quinti" else "Circle of fifths"
+    val circleOfFifthsDescription get() =
+        if (language == UiLanguage.ITALIAN) {
+            "Tocca una tonalità: la scelta si applica subito. Chiudi quando hai finito."
+        } else {
+            "Tap a key: the selection applies immediately. Close when you are done."
+        }
+    val circleDone get() = if (language == UiLanguage.ITALIAN) "Fatto" else "Done"
+    val circleMajor get() = if (language == UiLanguage.ITALIAN) "Maggiore" else "Major"
+    val circleMinor get() = if (language == UiLanguage.ITALIAN) "Minore" else "Minor"
+    val circleMajorHint get() = if (language == UiLanguage.ITALIAN) "Maggiore (esterno)" else "Major (outer)"
+    val circleMinorHint get() = if (language == UiLanguage.ITALIAN) "Minore (interno)" else "Minor (inner)"
+    fun circleKeySignature(count: Int, sharp: Boolean): String = if (language == UiLanguage.ITALIAN) {
+        if (count == 0) "Senza alterazioni"
+        else if (sharp) "$count diesis" else "$count bemolle${if (count == 1) "" else "i"}"
+    } else {
+        if (count == 0) "No accidentals"
+        else "$count ${if (sharp) "sharp" else "flat"}${if (count == 1) "" else "s"}"
+    }
     val tuning get() = if (language == UiLanguage.ITALIAN) "ACCORDATURA" else "TUNING"
     val sequence get() = if (language == UiLanguage.ITALIAN) "SEQUENZA" else "SEQUENCE"
     val category get() = if (language == UiLanguage.ITALIAN) "CATEGORIA" else "CATEGORY"

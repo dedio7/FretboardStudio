@@ -124,6 +124,19 @@ class MainScreenViewModelTest {
     }
 
     @Test
+    fun circleKeySelectionUpdatesRootScaleAndKeepsTheDialogOpen() = runTest {
+        val viewModel = TriadViewModel()
+        viewModel.openCircleOfFifthsDialog(open = true)
+
+        viewModel.selectCircleKey(Pitch(7), ScaleType.MINOR_NATURAL)
+
+        val state = viewModel.uiState.first()
+        assertEquals(Pitch(7), state.selectedRoot)
+        assertEquals(ScaleType.MINOR_NATURAL, state.selectedScale)
+        assertTrue(state.isCircleOfFifthsOpen)
+    }
+
+    @Test
     fun selectingBoxesAllowsMultiplePositions() = runTest {
         val viewModel = TriadViewModel()
 

@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.dedio.fretboardstudio.settings.SettingsRepository
@@ -42,5 +43,23 @@ class MainScreenTest {
     composeTestRule.waitForIdle()
 
     assertTrue(SettingsRepository.current().isLeftHanded)
+  }
+
+  @Test
+  fun circleOfFifthsSelectsAMajorRoot() {
+    composeTestRule.onNodeWithContentDescription("Circle of fifths").performClick()
+    composeTestRule.onNodeWithContentDescription("G Major").performClick()
+    composeTestRule.onNodeWithText("Done").performClick()
+
+    composeTestRule.onNodeWithText("G Major (Ionian)").assertExists()
+  }
+
+  @Test
+  fun circleOfFifthsSelectsARelativeMinorRoot() {
+    composeTestRule.onNodeWithContentDescription("Circle of fifths").performClick()
+    composeTestRule.onNodeWithContentDescription("E Minor").performClick()
+    composeTestRule.onNodeWithText("Done").performClick()
+
+    composeTestRule.onNodeWithText("E Natural Minor (Aeolian)").assertExists()
   }
 }

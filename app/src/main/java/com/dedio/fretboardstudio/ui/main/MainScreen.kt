@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -39,6 +40,7 @@ import com.dedio.fretboardstudio.audio.MetronomeViewModel
 import com.dedio.fretboardstudio.model.UiStrings
 import com.dedio.fretboardstudio.theme.TriadGuitarTheme
 import com.dedio.fretboardstudio.ui.TriadViewModel
+import com.dedio.fretboardstudio.ui.components.CircleOfFifthsDialog
 import com.dedio.fretboardstudio.ui.components.SettingsDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,6 +81,19 @@ fun MainScreen(
                         )
                     },
                     actions = {
+                        IconButton(
+                            onClick = { viewModel.openCircleOfFifthsDialog(open = true) },
+                            modifier = Modifier.semantics {
+                                contentDescription = strings.circleOfFifths
+                            },
+                        ) {
+                            Text(
+                                text = "⑤",
+                                color = MaterialTheme.colorScheme.primary,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
                         TextButton(onClick = { viewModel.openSettingsDialog(open = true) }) {
                             Text(strings.settings, color = MaterialTheme.colorScheme.primary)
                         }
@@ -161,6 +176,17 @@ fun MainScreen(
                     onThemeChange = viewModel::setVisualTheme,
                     onLeftHandedChange = viewModel::setLeftHanded
                 ) { viewModel.openSettingsDialog(open = false) }
+            }
+
+            if (state.isCircleOfFifthsOpen) {
+                CircleOfFifthsDialog(
+                    notation = state.notation,
+                    language = state.language,
+                    selectedRoot = state.selectedRoot,
+                    selectedScale = state.selectedScale,
+                    onKeySelected = viewModel::selectCircleKey,
+                    onDismiss = { viewModel.openCircleOfFifthsDialog(open = false) },
+                )
             }
 
         }
