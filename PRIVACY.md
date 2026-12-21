@@ -8,8 +8,8 @@ Fretboard Studio (`com.dedio.fretboardstudio`) è un'applicazione per lo studio 
 
 Il titolare del trattamento è lo sviluppatore dell'applicazione:
 
-**Nome:** [inserisci nome o ragione sociale]  
-**Email di contatto:** [inserisci indirizzo email pubblico]
+**Nome:** Alfredo Di Marco  
+**Email di contatto:** dedio7@gmail.com
 
 > Sostituisci i campi tra parentesi quadre prima di pubblicare l'URL della privacy policy.
 
@@ -74,7 +74,7 @@ Eventuali modifiche verranno pubblicate aggiornando la data in cima a questo doc
 
 ## 10. Contatti
 
-Per domande o richieste relative alla privacy, scrivi a: **[inserisci indirizzo email pubblico]**.
+Per domande o richieste relative alla privacy, scrivi a: **dedio7@gmail.com**.
 
 ---
 
