@@ -298,12 +298,21 @@ object TriadCalculator {
         triadType: TriadType,
         notation: NoteNotation
     ): TriadFormulaDetails {
-        val rootName = rootPitch.getDisplayName(notation)
+        val rootName = rootPitch.getDisplayName(
+            notation,
+            CircleOfFifthsRepository.preferFlatForTriadDegree(rootPitch, triadType, 0)
+        )
         val thirdPitch = Pitch.fromSemitone(rootPitch.semitone + triadType.intervals[1])
         val fifthPitch = Pitch.fromSemitone(rootPitch.semitone + triadType.intervals[2])
 
-        val thirdName = thirdPitch.getDisplayName(notation)
-        val fifthName = fifthPitch.getDisplayName(notation)
+        val thirdName = thirdPitch.getDisplayName(
+            notation,
+            CircleOfFifthsRepository.preferFlatForTriadDegree(rootPitch, triadType, 1)
+        )
+        val fifthName = fifthPitch.getDisplayName(
+            notation,
+            CircleOfFifthsRepository.preferFlatForTriadDegree(rootPitch, triadType, 2)
+        )
 
         val thirdIntervalSt = triadType.intervals[1]
         val fifthIntervalSt = triadType.intervals[2] - triadType.intervals[1]

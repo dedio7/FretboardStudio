@@ -61,7 +61,7 @@ private val CIRCLE_KEYS = listOf(
     CircleKey(major = 4, minor = 1, accidentals = 4, sharp = true),
     CircleKey(major = 11, minor = 8, accidentals = 5, sharp = true),
     CircleKey(major = 6, minor = 3, accidentals = 6, sharp = true),
-    CircleKey(major = 1, minor = 10, accidentals = 7, sharp = true),
+    CircleKey(major = 1, minor = 10, accidentals = 5, sharp = false), // Db / Bbm
     CircleKey(major = 8, minor = 5, accidentals = 5, sharp = false),
     CircleKey(major = 3, minor = 0, accidentals = 4, sharp = false),
     CircleKey(major = 10, minor = 7, accidentals = 3, sharp = false),
@@ -203,8 +203,9 @@ private fun CircleWheel(
         }
 
         CIRCLE_KEYS.forEachIndexed { index, key ->
-            val majorName = Pitch(key.major).getDisplayName(notation)
-            val minorName = Pitch(key.minor).getDisplayName(notation)
+            val preferFlat = !key.sharp
+            val majorName = Pitch(key.major).getDisplayName(notation, preferFlat)
+            val minorName = Pitch(key.minor).getDisplayName(notation, preferFlat)
             CircleKeyChip(
                 text = majorName,
                 contentDescription = "$majorName ${strings.circleMajor}",
@@ -247,7 +248,7 @@ private fun CircleWheel(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
-                    text = selectedRoot.getDisplayName(notation),
+                    text = selectedRoot.getDisplayName(notation, preferFlat = !activeKey.sharp),
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,

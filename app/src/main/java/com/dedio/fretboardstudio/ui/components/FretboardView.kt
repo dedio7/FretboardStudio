@@ -93,7 +93,8 @@ fun FretboardView(
     orientation: FretboardOrientation = FretboardOrientation.HORIZONTAL,
     isLeftHanded: Boolean = false,
     highlightSelectedString: Boolean = true,
-    highlightTonic: Boolean = false
+    highlightTonic: Boolean = false,
+    preferFlat: Boolean = false
 ) {
     if (orientation == FretboardOrientation.VERTICAL) {
         FretboardVerticalView(
@@ -112,7 +113,8 @@ fun FretboardView(
             tuning = tuning,
             isLeftHanded = isLeftHanded,
             highlightSelectedString = highlightSelectedString,
-            highlightTonic = highlightTonic
+            highlightTonic = highlightTonic,
+            preferFlat = preferFlat
         )
     } else {
         FretboardHorizontalView(
@@ -131,7 +133,8 @@ fun FretboardView(
             tuning = tuning,
             isLeftHanded = isLeftHanded,
             highlightSelectedString = highlightSelectedString,
-            highlightTonic = highlightTonic
+            highlightTonic = highlightTonic,
+            preferFlat = preferFlat
         )
     }
 }
@@ -153,7 +156,8 @@ private fun FretboardHorizontalView(
     tuning: GuitarTuning = GuitarTuning.STANDARD,
     isLeftHanded: Boolean = false,
     highlightSelectedString: Boolean = true,
-    highlightTonic: Boolean = false
+    highlightTonic: Boolean = false,
+    preferFlat: Boolean = false
 ) {
     val scrollState = rememberScrollState()
     val zoom = rememberSaveable { mutableFloatStateOf(1f) }
@@ -199,7 +203,8 @@ private fun FretboardHorizontalView(
                 selectedBaseString = selectedBaseString,
                 tuning = tuning,
                 isLeftHanded = isLeftHanded,
-                highlightSelectedString = highlightSelectedString
+                highlightSelectedString = highlightSelectedString,
+                preferFlat = preferFlat
             )
 
             Box(
@@ -275,6 +280,7 @@ private fun FretboardHorizontalView(
                                             note = note,
                                             occupant = note.sharedOccupants[0],
                                             notation = notation,
+                                            preferFlat = preferFlat,
                                             dotLabelMode = dotLabelMode,
                                             showTonicIndicator = showTonicIndicator,
                                             onClick = { onNoteClick(note) },
@@ -285,6 +291,7 @@ private fun FretboardHorizontalView(
                                             note = note,
                                             occupants = note.sharedOccupants,
                                             notation = notation,
+                                            preferFlat = preferFlat,
                                             dotLabelMode = dotLabelMode,
                                             showTonicIndicator = showTonicIndicator,
                                             onClick = { onNoteClick(note) },
@@ -295,6 +302,7 @@ private fun FretboardHorizontalView(
                                     ScaleNoteBadge(
                                         note = note,
                                         notation = notation,
+                                        preferFlat = preferFlat,
                                         displayMode = badgeDisplayMode,
                                         dotLabelMode = dotLabelMode,
                                         isChordTarget = note.isTargetNote || (showChordTargets && isTriadNote),
@@ -308,6 +316,7 @@ private fun FretboardHorizontalView(
                                         role = role,
                                         triadType = triadType,
                                         notation = notation,
+                                        preferFlat = preferFlat,
                                         displayMode = badgeDisplayMode,
                                         dotLabelMode = dotLabelMode,
                                         showChordTargets = showChordTargets,
@@ -359,7 +368,8 @@ private fun FretboardVerticalView(
     tuning: GuitarTuning = GuitarTuning.STANDARD,
     isLeftHanded: Boolean = false,
     highlightSelectedString: Boolean = true,
-    highlightTonic: Boolean = false
+    highlightTonic: Boolean = false,
+    preferFlat: Boolean = false
 ) {
     val verticalScrollState = rememberScrollState()
     val horizontalScrollState = rememberScrollState()
@@ -452,7 +462,7 @@ private fun FretboardVerticalView(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = strInfo.openPitch.getDisplayName(notation),
+                            text = strInfo.openPitch.getDisplayName(notation, preferFlat),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Black,
                                 color = if (isSelected) Color(0xFFFFD567) else Color(0xFFE2C5A0),
@@ -594,6 +604,7 @@ private fun FretboardVerticalView(
                                                     note = note,
                                                     occupant = note.sharedOccupants[0],
                                                     notation = notation,
+                                                    preferFlat = preferFlat,
                                                     dotLabelMode = dotLabelMode,
                                                     showTonicIndicator = showTonicIndicator,
                                                     onClick = { onNoteClick(note) }
@@ -603,6 +614,7 @@ private fun FretboardVerticalView(
                                                     note = note,
                                                     occupants = note.sharedOccupants,
                                                     notation = notation,
+                                                    preferFlat = preferFlat,
                                                     dotLabelMode = dotLabelMode,
                                                     showTonicIndicator = showTonicIndicator,
                                                     onClick = { onNoteClick(note) }
@@ -612,6 +624,7 @@ private fun FretboardVerticalView(
                                             ScaleNoteBadge(
                                                 note = note,
                                                 notation = notation,
+                                                preferFlat = preferFlat,
                                                 displayMode = badgeDisplayMode,
                                                 dotLabelMode = dotLabelMode,
                                                 isChordTarget = note.isTargetNote || (showChordTargets && isTriadNote),
@@ -624,6 +637,7 @@ private fun FretboardVerticalView(
                                                 role = role,
                                                 triadType = triadType,
                                                 notation = notation,
+                                                preferFlat = preferFlat,
                                                 displayMode = badgeDisplayMode,
                                                 dotLabelMode = dotLabelMode,
                                                 showChordTargets = showChordTargets,
@@ -673,6 +687,7 @@ private fun calculateFingerHints(voicingNotes: List<FretNote>): Map<Pair<Int, In
 private fun ScaleNoteBadge(
     note: FretNote,
     notation: NoteNotation,
+    preferFlat: Boolean = false,
     displayMode: BadgeDisplayMode,
     modifier: Modifier = Modifier,
     dotLabelMode: DotLabelMode = DotLabelMode.NOTES,
@@ -680,7 +695,7 @@ private fun ScaleNoteBadge(
     showTonicIndicator: Boolean = false,
     onClick: () -> Unit
 ) {
-    val noteName = note.pitch.getDisplayName(notation)
+    val noteName = note.pitch.getDisplayName(notation, preferFlat)
     val degreeLabel = note.scaleDegreeLabel ?: ""
 
     val isLightTheme = MaterialTheme.colorScheme.background.luminance() > 0.5f
@@ -736,12 +751,13 @@ private fun SingleChordNoteBadge(
     note: FretNote,
     occupant: ChordOccupant,
     notation: NoteNotation,
+    preferFlat: Boolean = false,
     dotLabelMode: DotLabelMode,
     modifier: Modifier = Modifier,
     showTonicIndicator: Boolean = false,
     onClick: () -> Unit
 ) {
-    val noteName = note.pitch.getDisplayName(notation)
+    val noteName = note.pitch.getDisplayName(notation, preferFlat)
     val primaryLabel: String? = when (dotLabelMode) {
         DotLabelMode.NOTES -> noteName
         DotLabelMode.INTERVALS -> occupant.degreeLabel
@@ -789,12 +805,13 @@ private fun SharedChordNoteBadge(
     note: FretNote,
     occupants: List<ChordOccupant>,
     notation: NoteNotation,
+    preferFlat: Boolean = false,
     dotLabelMode: DotLabelMode,
     modifier: Modifier = Modifier,
     showTonicIndicator: Boolean = false,
     onClick: () -> Unit
 ) {
-    val noteName = note.pitch.getDisplayName(notation)
+    val noteName = note.pitch.getDisplayName(notation, preferFlat)
     val primaryLabel: String? = when (dotLabelMode) {
         DotLabelMode.NOTES -> noteName
         // De-duplicate degrees so five chords on one note do not produce an unreadable
@@ -892,7 +909,8 @@ private fun NeonStringHeaders(
     selectedBaseString: Int,
     tuning: GuitarTuning,
     isLeftHanded: Boolean = false,
-    highlightSelectedString: Boolean = true
+    highlightSelectedString: Boolean = true,
+    preferFlat: Boolean = false
 ) {
     Column(
         modifier = Modifier
@@ -903,7 +921,7 @@ private fun NeonStringHeaders(
         val orderedStrings = if (isLeftHanded) strings.reversed() else strings
         for (strInfo in orderedStrings) {
             val isBaseString = highlightSelectedString && strInfo.stringNumber == selectedBaseString
-            val noteName = strInfo.openPitch.getDisplayName(notation)
+            val noteName = strInfo.openPitch.getDisplayName(notation, preferFlat)
 
             Box(
                 modifier = Modifier
@@ -1119,6 +1137,7 @@ private fun NeonGlowNoteBadge(
     role: TriadRole,
     triadType: TriadType,
     notation: NoteNotation,
+    preferFlat: Boolean = false,
     displayMode: BadgeDisplayMode,
     modifier: Modifier = Modifier,
     dotLabelMode: DotLabelMode = DotLabelMode.NOTES,
@@ -1144,7 +1163,7 @@ private fun NeonGlowNoteBadge(
     val effectiveColor = if (isGoldTarget) NeonGold else neonColor
     val borderColor = if (isGoldTarget) NeonGold else neonColor
 
-    val noteName = note.pitch.getDisplayName(notation)
+    val noteName = note.pitch.getDisplayName(notation, preferFlat)
     val degreeLabel = role.getDegreeLabel(triadType)
     val badgeSize = if (isHighlighted) 36.dp else 30.dp
 

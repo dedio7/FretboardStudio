@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dedio.fretboardstudio.model.CircleOfFifthsRepository
 import com.dedio.fretboardstudio.model.NoteNotation
 import com.dedio.fretboardstudio.model.Pitch
 import com.dedio.fretboardstudio.model.ScaleType
@@ -34,8 +35,10 @@ import com.dedio.fretboardstudio.model.UiStrings
 fun RootNoteGrid(
     selectedRoot: Pitch,
     notation: NoteNotation,
+    selectedScale: ScaleType? = null,
     onRootSelected: (Pitch) -> Unit
 ) {
+    val preferFlat = CircleOfFifthsRepository.preferFlatForPitch(selectedRoot, selectedScale)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Pitch.ALL.chunked(3).forEach { pitchRow ->
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
@@ -52,7 +55,7 @@ fun RootNoteGrid(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            pitch.getDisplayName(notation),
+                            pitch.getDisplayName(notation, preferFlat),
                             color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold

@@ -1,5 +1,6 @@
 package com.dedio.fretboardstudio
 
+import com.dedio.fretboardstudio.model.CircleOfFifthsRepository
 import com.dedio.fretboardstudio.model.GuitarTuning
 import com.dedio.fretboardstudio.model.NoteNotation
 import com.dedio.fretboardstudio.model.Pitch
@@ -113,7 +114,7 @@ class MusicTheoryTest {
             ScaleType.LYDIAN to listOf("1", "2", "3", "♯4", "5", "6", "7"),
             ScaleType.MIXOLYDIAN to listOf("1", "2", "3", "4", "5", "6", "♭7"),
             ScaleType.LOCRIAN to listOf("1", "♭2", "♭3", "4", "♭5", "♭6", "♭7"),
-            ScaleType.WHOLE_TONE to listOf("1", "2", "3", "♯4", "♯5", "♭7"),
+            ScaleType.WHOLE_TONE to listOf("1", "2", "3", "♯4", "♯5", "♯6"),
             ScaleType.DIMINISHED_HALF_WHOLE to listOf("1", "♭2", "♭3", "3", "♭5", "5", "6", "♭7"),
             ScaleType.DOUBLE_HARMONIC_MAJOR to listOf("1", "♭2", "3", "4", "5", "♭6", "7")
         )
@@ -240,5 +241,94 @@ class MusicTheoryTest {
         assertFalse(sus2.firstIntervalDescription.contains("3ª Maggiore"))
         assertTrue(sus4.firstIntervalDescription.contains("4ª Giusta"))
         assertFalse(sus4.firstIntervalDescription.contains("3ª Maggiore"))
+    }
+
+    @Test
+    fun scaleEnharmonicPreferenceFollowsTheKeySignature() {
+        assertTrue(ScaleType.MAJOR.prefersFlatForRoot(Pitch(5)))   // F major: Bb, not A#
+        assertTrue(ScaleType.MAJOR.prefersFlatForRoot(Pitch(3)))   // Eb major
+        assertTrue(ScaleType.MAJOR.prefersFlatForRoot(Pitch(10)))  // Bb major
+        assertFalse(ScaleType.MAJOR.prefersFlatForRoot(Pitch(0)))  // C major
+        assertFalse(ScaleType.MAJOR.prefersFlatForRoot(Pitch(6)))  // F# major, not Gb
+
+        assertTrue(ScaleType.MINOR_NATURAL.prefersFlatForRoot(Pitch(0))) // C minor: Eb, Ab, Bb
+        assertTrue(ScaleType.MINOR_NATURAL.prefersFlatForRoot(Pitch(7))) // G minor
+        assertFalse(ScaleType.MINOR_NATURAL.prefersFlatForRoot(Pitch(9))) // A minor
+
+        assertTrue(ScaleType.DORIAN.prefersFlatForRoot(Pitch(7)))  // G dorian (F major)
+        assertTrue(ScaleType.MIXOLYDIAN.prefersFlatForRoot(Pitch(5))) // F mixolydian (Bb major)
+        assertFalse(ScaleType.LYDIAN.prefersFlatForRoot(Pitch(0))) // C lydian (G major)
+    }
+
+    @Test
+    fun fMajorScaleNotesUseFlatSpellings() {
+        val root = Pitch(5) // F
+        val scale = ScaleType.MAJOR
+        val preferFlat = scale.prefersFlatForRoot(root)
+
+        val english = scale.intervals.map { interval ->
+            Pitch.fromSemitone(root.semitone + interval).getDisplayName(NoteNotation.ENGLISH, preferFlat)
+        }
+        val italian = scale.intervals.map { interval ->
+            Pitch.fromSemitone(root.semitone + interval).getDisplayName(NoteNotation.ITALIAN, preferFlat)
+        }
+
+        assertEquals(listOf("F", "G", "A", "Bb", "C", "D", "E"), english)
+        assertEquals(listOf("FA", "SOL", "LA", "SIb", "DO", "RE", "MI"), italian)
+        assertFalse(english.contains("A#"))
+        assertFalse(italian.contains("LA#"))
+    }
+
+    @Test
+    fun triadSpellingFollowsChordQuality() {
+        assertTrue(CircleOfFifthsRepository.preferFlatForMajorRoot(5))  // F major key
+        assertTrue(CircleOfFifthsRepository.preferFlatForMinorRoot(0))  // C minor key
+        assertFalse(CircleOfFifthsRepository.preferFlatForMajorRoot(6)) // F# major key
+
+        assertTrue(CircleOfFifthsRepository.preferFlatForTriad(Pitch(0), TriadType.MINOR))
+        assertFalse(CircleOfFifthsRepository.preferFlatForTriad(Pitch(0), TriadType.MAJOR))
+        assertFalse(CircleOfFifthsRepository.preferFlatForTriad(Pitch(4), TriadType.DIMINISHED)) // E root stays E
+        assertTrue(CircleOfFifthsRepository.preferFlatForTriad(Pitch(5), TriadType.AUGMENTED)) // Db-style root names stay flat
+
+        assertTrue(
+            CircleOfFifthsRepository.preferFlatForTriadDegree(
+                Pitch(4), TriadType.DIMINISHED, degreeIndex = 2
+            )
+        ) // diminished fifth is Bb
+        assertFalse(
+            CircleOfFifthsRepository.preferFlatForTriadDegree(
+                Pitch(5), TriadType.AUGMENTED, degreeIndex = 2
+            )
+        ) // augmented fifth is C#
+    }
+
+    @Test
+    fun formulaExplanationUsesCoherentEnharmonicSpellings() {
+        val cMinor = TriadCalculator.buildFormulaExplanation(
+            rootPitch = Pitch(0),
+            triadType = TriadType.MINOR,
+            notation = NoteNotation.ITALIAN
+        )
+        assertEquals("DO", cMinor.rootName)
+        assertEquals("MIb", cMinor.thirdName)
+        assertEquals("SOL", cMinor.fifthName)
+
+        val eDiminished = TriadCalculator.buildFormulaExplanation(
+            rootPitch = Pitch(4),
+            triadType = TriadType.DIMINISHED,
+            notation = NoteNotation.ENGLISH
+        )
+        assertEquals("E", eDiminished.rootName)
+        assertEquals("G", eDiminished.thirdName)
+        assertEquals("Bb", eDiminished.fifthName)
+
+        val fAugmented = TriadCalculator.buildFormulaExplanation(
+            rootPitch = Pitch(5),
+            triadType = TriadType.AUGMENTED,
+            notation = NoteNotation.ITALIAN
+        )
+        assertEquals("FA", fAugmented.rootName)
+        assertEquals("LA", fAugmented.thirdName)
+        assertEquals("DO#", fAugmented.fifthName)
     }
 }

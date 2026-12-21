@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dedio.fretboardstudio.model.ChordCategory
 import com.dedio.fretboardstudio.model.ChordDictionaryRepository
+import com.dedio.fretboardstudio.model.CircleOfFifthsRepository
 import com.dedio.fretboardstudio.model.DotLabelMode
 import com.dedio.fretboardstudio.model.Pitch
 import com.dedio.fretboardstudio.model.TriadInversion
@@ -384,7 +385,8 @@ private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
         // Slots list
         state.triadSequenceSlots.forEachIndexed { index, slot ->
             val isExpanded = expandedSlotId == slot.id
-            val chordTitle = slot.displayTitle(state.notation, state.language)
+            val slotPreferFlat = CircleOfFifthsRepository.preferFlatForTriad(slot.root, slot.quality)
+            val chordTitle = slot.displayTitle(state.notation, state.language, slotPreferFlat)
 
             Column(
                 modifier = Modifier
@@ -489,7 +491,7 @@ private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
                         Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.fillMaxWidth()) {
                             row.forEach { pitch ->
                                 PanelChip(
-                                    text = pitch.getDisplayName(state.notation),
+                                    text = pitch.getDisplayName(state.notation, slotPreferFlat),
                                     selected = slot.root == pitch,
                                     modifier = Modifier.weight(1f)
                                 ) { viewModel.updateChordSlot(slot.id) { it.copy(root = pitch) } }
@@ -551,6 +553,7 @@ private fun ChordDictionaryControls(state: TriadUiState, viewModel: TriadViewMod
         ChordDictionaryRepository.getDiagramsForChord(root, selectedType, state.notation, state.selectedTuning)
     }
     val strings = UiStrings(state.language)
+    val preferFlat = CircleOfFifthsRepository.preferFlatForChord(root, selectedType.intervals)
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp),
@@ -560,7 +563,7 @@ private fun ChordDictionaryControls(state: TriadUiState, viewModel: TriadViewMod
         Pitch.ALL.chunked(4).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
                 row.forEach { pitch ->
-                    PanelChip(pitch.getDisplayName(state.notation), root == pitch, Modifier.weight(1f)) { viewModel.selectDictionaryRoot(pitch) }
+                    PanelChip(pitch.getDisplayName(state.notation, preferFlat), root == pitch, Modifier.weight(1f)) { viewModel.selectDictionaryRoot(pitch) }
                 }
             }
         }
@@ -613,7 +616,7 @@ private fun ChordDictionaryControls(state: TriadUiState, viewModel: TriadViewMod
         }
         val formula = strings.chordFormula(selectedType)
         Text(
-            text = "${root.getDisplayName(state.notation)} ${selectedType.symbol} · $formula".trim(),
+            text = "${root.getDisplayName(state.notation, preferFlat)} ${selectedType.symbol} · $formula".trim(),
             color = MaterialTheme.colorScheme.onBackground,
             fontSize = 12.sp,
             maxLines = 2,

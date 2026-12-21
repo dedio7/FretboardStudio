@@ -35,9 +35,9 @@ data class ChordSlot(
     val color: Color get() = Color(colorHex)
 
     /** Single source of truth for the chord wording used in headers, cards and badges. */
-    fun displayTitle(notation: NoteNotation, language: UiLanguage): String {
+    fun displayTitle(notation: NoteNotation, language: UiLanguage, preferFlat: Boolean = false): String {
         val qualityName = if (language == UiLanguage.ITALIAN) quality.title else quality.englishTitle
-        return "${root.getDisplayName(notation)} $qualityName"
+        return "${root.getDisplayName(notation, preferFlat)} $qualityName"
     }
 }
 
@@ -117,7 +117,11 @@ object TriadSequenceAggregator {
                             quality = slot.quality,
                             role = role,
                             degreeLabel = degree,
-                            chordTitle = slot.displayTitle(notation, language),
+                            chordTitle = slot.displayTitle(
+                                notation,
+                                language,
+                                CircleOfFifthsRepository.preferFlatForTriad(slot.root, slot.quality)
+                            ),
                             isSelected = slot.id == selectedSlotId
                         )
 

@@ -127,7 +127,7 @@ enum class ScaleType(
     ),
     WHOLE_TONE(
         title = "Scala a Toni Interi", shortTitle = "Whole Tone", englishTitle = "Whole Tone",
-        intervals = listOf(0, 2, 4, 6, 8, 10), degreeLabels = listOf("1", "2", "3", "♯4", "♯5", "♭7"),
+        intervals = listOf(0, 2, 4, 6, 8, 10), degreeLabels = listOf("1", "2", "3", "♯4", "♯5", "♯6"),
         category = "Other Scales"
     ),
     DIMINISHED_HALF_WHOLE(
@@ -140,6 +140,32 @@ enum class ScaleType(
         intervals = listOf(0, 1, 4, 5, 7, 8, 11), degreeLabels = listOf("1", "♭2", "3", "4", "5", "♭6", "7"),
         category = "Other Scales"
     );
+
+    /**
+     * Chooses the enharmonic spelling for this scale at [root].
+     *
+     * The preference follows the relative major key: flat-key signatures (Db, Eb, F, Ab, Bb)
+     * spell F as Bb rather than A#, while sharp-key signatures keep F#/G# and co.
+     * F#/Gb is treated as F# because that is the sharp-side spelling used by the
+     * circle of fifths repository.
+     */
+    fun prefersFlatForRoot(root: Pitch): Boolean {
+        val majorRoot = when (this) {
+            MAJOR, MAJOR_PENTATONIC, DOUBLE_HARMONIC_MAJOR -> root.semitone
+            MINOR_NATURAL, MINOR_PENTATONIC, BLUES, HARMONIC_MINOR, MELODIC_MINOR -> (root.semitone + 3) % 12
+            DORIAN -> (root.semitone + 10) % 12
+            PHRYGIAN -> (root.semitone + 8) % 12
+            LYDIAN -> (root.semitone + 7) % 12
+            MIXOLYDIAN -> (root.semitone + 5) % 12
+            LOCRIAN -> (root.semitone + 1) % 12
+            WHOLE_TONE, DIMINISHED_HALF_WHOLE -> root.semitone
+        }
+        return majorRoot in FLAT_MAJOR_ROOTS
+    }
+
+    private companion object {
+        val FLAT_MAJOR_ROOTS = setOf(1, 3, 5, 8, 10) // Db, Eb, F, Ab, Bb
+    }
 
     fun getDegreeLabelForInterval(semitoneOffset: Int): String? {
         val idx = intervals.indexOf((semitoneOffset % 12 + 12) % 12)

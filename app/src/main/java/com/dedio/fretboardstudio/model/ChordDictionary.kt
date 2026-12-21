@@ -64,7 +64,8 @@ object ChordDictionaryRepository {
             return getPowerchordDiagrams(root, tuning, notation)
         }
 
-        val rootName = root.getDisplayName(notation)
+        val preferFlat = CircleOfFifthsRepository.preferFlatForChord(root, typeInfo.intervals)
+        val rootName = root.getDisplayName(notation, preferFlat)
         val fullTitle = "$rootName ${typeInfo.symbol}".trim()
         val shift = root.semitone
         val chordId = typeInfo.id
@@ -388,7 +389,7 @@ object ChordDictionaryRepository {
         val strings = tuning.getStringInfoList().associateBy { it.stringNumber }
         val maxFret = GuitarConstants.TOTAL_FRETS
         val generated = mutableListOf<ChordDiagram>()
-        val title = "${root.getDisplayName(notation)} ${typeInfo.symbol}".trim()
+        val title = "${root.getDisplayName(notation, CircleOfFifthsRepository.preferFlatForChord(root, typeInfo.intervals))} ${typeInfo.symbol}".trim()
         val minimumPlayedStrings = minOf(6, maxOf(4, requiredPitches.size))
 
         for (anchorString in 6 downTo 1) {
@@ -480,7 +481,7 @@ object ChordDictionaryRepository {
     }
 
     private fun getPowerchordDiagrams(root: Pitch, tuning: GuitarTuning, notation: NoteNotation): List<ChordDiagram> {
-        val rootName = root.getDisplayName(notation)
+        val rootName = root.getDisplayName(notation, CircleOfFifthsRepository.preferFlatForPitch(root))
         val fullTitle = "$rootName 5"
         val rootSemi = root.semitone
         val fifthSemi = (rootSemi + 7) % 12

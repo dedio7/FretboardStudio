@@ -1,6 +1,7 @@
 package com.dedio.fretboardstudio
 
 import com.dedio.fretboardstudio.model.ChordDictionaryRepository
+import com.dedio.fretboardstudio.model.CircleOfFifthsRepository
 import com.dedio.fretboardstudio.model.GuitarConstants
 import com.dedio.fretboardstudio.model.GuitarTuning
 import com.dedio.fretboardstudio.model.NoteNotation
@@ -215,8 +216,18 @@ class ChordGenerationTest {
                 val third = Pitch.fromSemitone(root.semitone + type.intervals[1])
                 val fifth = Pitch.fromSemitone(root.semitone + type.intervals[2])
 
-                assertEquals(third.getDisplayName(NoteNotation.ITALIAN), details.thirdName)
-                assertEquals(fifth.getDisplayName(NoteNotation.ITALIAN), details.fifthName)
+                val thirdPreferFlat = CircleOfFifthsRepository.preferFlatForTriadDegree(root, type, 1)
+                val fifthPreferFlat = CircleOfFifthsRepository.preferFlatForTriadDegree(root, type, 2)
+                assertEquals(
+                    "${type.name} root ${root.semitone}: wrong third spelling",
+                    third.getDisplayName(NoteNotation.ITALIAN, thirdPreferFlat),
+                    details.thirdName
+                )
+                assertEquals(
+                    "${type.name} root ${root.semitone}: wrong fifth spelling",
+                    fifth.getDisplayName(NoteNotation.ITALIAN, fifthPreferFlat),
+                    details.fifthName
+                )
                 assertTrue(
                     "${type.name} root ${root.semitone}: wrong fifth label in ${details.secondIntervalDescription}",
                     details.secondIntervalDescription.contains(fifthLabels.getValue(type))

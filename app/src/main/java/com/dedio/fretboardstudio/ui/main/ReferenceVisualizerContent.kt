@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dedio.fretboardstudio.model.BadgeDisplayMode
 import com.dedio.fretboardstudio.model.ChordDictionaryRepository
+import com.dedio.fretboardstudio.model.CircleOfFifthsRepository
 import com.dedio.fretboardstudio.model.DotLabelMode
 import com.dedio.fretboardstudio.model.FretboardDisplayScope
 import com.dedio.fretboardstudio.model.FretboardOrientation
@@ -72,6 +73,7 @@ fun ReferenceVisualizerContent(
     val state: TriadUiState = viewModel.uiState.collectAsStateWithLifecycle().value
     val strings = UiStrings(state.language)
     val focusManager = LocalFocusManager.current
+    val scalesPreferFlat = state.selectedScale.prefersFlatForRoot(state.selectedRoot)
 
     val closeChordPanel: () -> Unit = {
         onActivePanelChange(SidePanel.NONE)
@@ -122,10 +124,16 @@ fun ReferenceVisualizerContent(
                             if (visibleCount <= 1) title else title + strings.chordCount(visibleCount)
                         }
                         VisualizerMode.DICTIONARY -> {
-                            val root = state.selectedDictionaryRoot.getDisplayName(state.notation)
+                            val root = state.selectedDictionaryRoot.getDisplayName(
+                                state.notation,
+                                CircleOfFifthsRepository.preferFlatForChord(
+                                    state.selectedDictionaryRoot,
+                                    state.selectedDictionaryType.intervals
+                                )
+                            )
                             "$root ${strings.chordSymbol(state.selectedDictionaryType)}"
                         }
-                        VisualizerMode.SCALES -> "${state.selectedRoot.getDisplayName(state.notation)} ${strings.scaleTitle(state.selectedScale)}"
+                        VisualizerMode.SCALES -> "${state.selectedRoot.getDisplayName(state.notation, scalesPreferFlat)} ${strings.scaleTitle(state.selectedScale)}"
                     },
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = 17.sp,
@@ -144,6 +152,7 @@ fun ReferenceVisualizerContent(
                 RootNoteGrid(
                     selectedRoot = state.selectedRoot,
                     notation = state.notation,
+                    selectedScale = state.selectedScale.takeIf { state.visualizerMode == VisualizerMode.SCALES },
                     onRootSelected = viewModel::selectRoot
                 )
 
@@ -328,6 +337,14 @@ fun ReferenceVisualizerContent(
                 isLeftHanded = state.isLeftHanded,
                 highlightSelectedString = false,
                 highlightTonic = state.highlightTonic && state.visualizerMode == VisualizerMode.TRIADS,
+                preferFlat = when (state.visualizerMode) {
+                    VisualizerMode.SCALES -> scalesPreferFlat
+                    VisualizerMode.DICTIONARY -> CircleOfFifthsRepository.preferFlatForChord(
+                        state.selectedDictionaryRoot,
+                        state.selectedDictionaryType.intervals
+                    )
+                    VisualizerMode.TRIADS -> false
+                },
                 modifier = Modifier
                     .width(boardWidth)
                     .fillMaxHeight()
