@@ -9,9 +9,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.dedio.fretboardstudio.audio.MetronomeViewModel
 import com.dedio.fretboardstudio.model.NoteNotation
+import com.dedio.fretboardstudio.model.Pitch
+import com.dedio.fretboardstudio.model.ScaleType
 import com.dedio.fretboardstudio.model.UiLanguage
 import com.dedio.fretboardstudio.model.VisualTheme
 import com.dedio.fretboardstudio.theme.TriadGuitarTheme
+import com.dedio.fretboardstudio.ui.components.CircleOfFifthsDialog
 import com.dedio.fretboardstudio.ui.components.SettingsDialog
 import com.dedio.fretboardstudio.ui.main.ChordToolsPanel
 import com.dedio.fretboardstudio.ui.main.MetronomeBar
@@ -53,6 +56,36 @@ private fun SettingsDialogPreview() {
             onThemeChange = {},
             onLeftHandedChange = {},
             onDismiss = {}
+        )
+    }
+}
+
+@Preview(name = "Circolo - maggiore", showBackground = true, widthDp = 360, heightDp = 640)
+@Composable
+private fun CircleOfFifthsMajorPreview() {
+    TriadGuitarTheme {
+        CircleOfFifthsDialog(
+            notation = NoteNotation.ENGLISH,
+            language = UiLanguage.ENGLISH,
+            selectedRoot = Pitch(7),
+            selectedScale = ScaleType.MAJOR,
+            onKeySelected = { _, _ -> },
+            onDismiss = {},
+        )
+    }
+}
+
+@Preview(name = "Circolo - minore", showBackground = true, widthDp = 360, heightDp = 640)
+@Composable
+private fun CircleOfFifthsMinorPreview() {
+    TriadGuitarTheme {
+        CircleOfFifthsDialog(
+            notation = NoteNotation.ITALIAN,
+            language = UiLanguage.ITALIAN,
+            selectedRoot = Pitch(4),
+            selectedScale = ScaleType.MINOR_NATURAL,
+            onKeySelected = { _, _ -> },
+            onDismiss = {},
         )
     }
 }

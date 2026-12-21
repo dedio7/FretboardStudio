@@ -51,6 +51,7 @@ data class TriadUiState(
     val visualTheme: VisualTheme = VisualTheme.DEFAULT,
     val allFretNotes: List<FretNote> = emptyList(),
     val isSettingsDialogOpen: Boolean = false,
+    val isCircleOfFifthsOpen: Boolean = false,
     val lastTappedNote: FretNote? = null,
     val triadSequenceSlots: List<ChordSlot> = listOf(
         ChordSlot(
@@ -213,6 +214,29 @@ class TriadViewModel(
         recalculate()
     }
 
+    /** Applies a circle-of-fifths key to whichever music view is currently active. */
+    fun selectCircleKey(pitch: Pitch, scale: ScaleType) {
+        _uiState.update { current ->
+            val slots = if (current.visualizerMode == VisualizerMode.TRIADS) {
+                current.updateSelectedSlot { it.copy(root = pitch) }
+            } else {
+                current.triadSequenceSlots
+            }
+            val isDictionary = current.visualizerMode == VisualizerMode.DICTIONARY
+            current.copy(
+                selectedRoot = pitch,
+                selectedScale = scale,
+                selectedTargetDegrees = current.selectedTargetDegrees.intersect(
+                    (1..scale.degreeLabels.size).toSet()
+                ),
+                selectedDictionaryRoot = if (isDictionary) pitch else current.selectedDictionaryRoot,
+                selectedDictionaryPosition = if (isDictionary) 0 else current.selectedDictionaryPosition,
+                triadSequenceSlots = slots,
+            )
+        }
+        recalculate()
+    }
+
     fun togglePosition(position: Int) {
         if (position !in 1..5) return
         _uiState.update { current ->
@@ -288,6 +312,10 @@ class TriadViewModel(
 
     fun openSettingsDialog(open: Boolean) {
         _uiState.update { it.copy(isSettingsDialogOpen = open) }
+    }
+
+    fun openCircleOfFifthsDialog(open: Boolean) {
+        _uiState.update { it.copy(isCircleOfFifthsOpen = open) }
     }
 
     // Triad Sequence Management Methods (max 5 slots)

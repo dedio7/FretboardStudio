@@ -102,7 +102,7 @@ open class MetronomeEngine(
         if (released) return
         stop()
         scope.cancel()
-        runCatching { clockDispatcher.close() }
+        ignoreFailure { clockDispatcher.close() }
         clockExecutor.shutdownNow()
         released = true
     }
@@ -150,16 +150,16 @@ open class MetronomeEngine(
         val written = try {
             click.write(bytes, 0, bytes.size)
         } catch (_: Exception) {
-            runCatching { click.release() }
+            ignoreFailure { click.release() }
             return
         }
         if (written < bytes.size) {
-            runCatching { click.release() }
+            ignoreFailure { click.release() }
             return
         }
 
         if (!running || released) {
-            runCatching { click.release() }
+            ignoreFailure { click.release() }
             return
         }
         activeClicks.add(click)
@@ -173,14 +173,22 @@ open class MetronomeEngine(
 
     private fun releaseClick(click: AudioTrack) {
         if (activeClicks.remove(click)) {
-            runCatching { click.release() }
+            ignoreFailure { click.release() }
         }
     }
 
     private fun releaseAllClicks() {
         synchronized(activeClicks) {
-            activeClicks.forEach { click -> runCatching { click.release() } }
+            activeClicks.forEach { click -> ignoreFailure { click.release() } }
             activeClicks.clear()
+        }
+    }
+
+    private inline fun ignoreFailure(action: () -> Unit) {
+        try {
+            action()
+        } catch (_: Throwable) {
+            // AudioTrack.release can throw while the device is tearing down; nothing useful to do here.
         }
     }
 
