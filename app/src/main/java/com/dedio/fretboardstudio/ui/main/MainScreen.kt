@@ -1,5 +1,6 @@
 package com.dedio.fretboardstudio.ui.main
 
+import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -12,16 +13,21 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -37,10 +43,13 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dedio.fretboardstudio.audio.MetronomeViewModel
+import com.dedio.fretboardstudio.billing.ProServices
 import com.dedio.fretboardstudio.model.UiStrings
 import com.dedio.fretboardstudio.theme.TriadGuitarTheme
 import com.dedio.fretboardstudio.ui.TriadViewModel
+import com.dedio.fretboardstudio.ui.isPro
 import com.dedio.fretboardstudio.ui.components.CircleOfFifthsDialog
+import com.dedio.fretboardstudio.ui.components.ProPaywallDialog
 import com.dedio.fretboardstudio.ui.components.SettingsDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,12 +63,22 @@ fun MainScreen(
     val metronomeState by metronomeViewModel.uiState.collectAsStateWithLifecycle()
     var activePanel by rememberSaveable { mutableStateOf(SidePanel.CONTROLS) }
     val strings = UiStrings(state.language)
+    val snackbarHostState = remember { SnackbarHostState() }
+    val activity = LocalContext.current as? Activity
     val lifecycleOwner = LocalLifecycleOwner.current
+
+    state.billingMessage?.let { message ->
+        LaunchedEffect(message) {
+            snackbarHostState.showSnackbar(strings.billingMessage(message))
+            viewModel.dismissBillingMessage()
+        }
+    }
 
     // Never keep a click loop running while the app is in the background.
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) metronomeViewModel.pause()
+            if (event == Lifecycle.Event.ON_RESUME) ProServices.onResume()
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
@@ -94,6 +113,17 @@ fun MainScreen(
                                 fontWeight = FontWeight.Bold,
                             )
                         }
+                        TextButton(
+                            onClick = {
+                                if (state.isPro) {
+                                    viewModel.openSettingsDialog(open = true)
+                                } else {
+                                    viewModel.openPaywallDialog(open = true)
+                                }
+                            }
+                        ) {
+                            Text(strings.proBadge, color = MaterialTheme.colorScheme.primary)
+                        }
                         TextButton(onClick = { viewModel.openSettingsDialog(open = true) }) {
                             Text(strings.settings, color = MaterialTheme.colorScheme.primary)
                         }
@@ -103,6 +133,7 @@ fun MainScreen(
                     ),
                 )
             },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             containerColor = MaterialTheme.colorScheme.background,
             modifier = modifier.fillMaxSize(),
         ) { innerPadding ->
@@ -174,8 +205,26 @@ fun MainScreen(
                     onNotationChange = viewModel::setNotation,
                     onLanguageChange = viewModel::setLanguage,
                     onThemeChange = viewModel::setVisualTheme,
-                    onLeftHandedChange = viewModel::setLeftHanded
-                ) { viewModel.openSettingsDialog(open = false) }
+                    onLeftHandedChange = viewModel::setLeftHanded,
+                    onDismiss = { viewModel.openSettingsDialog(open = false) },
+                    proStatus = state.proStatus,
+                    onOpenPaywall = {
+                        viewModel.openSettingsDialog(open = false)
+                        viewModel.openPaywallDialog(open = true)
+                    },
+                    onRestorePurchases = viewModel::restorePurchases,
+                )
+            }
+
+            if (state.isPaywallOpen) {
+                ProPaywallDialog(
+                    language = state.language,
+                    status = state.proStatus,
+                    productInfo = state.proProductInfo,
+                    onBuy = { activity?.let(viewModel::purchasePro) },
+                    onRestore = viewModel::restorePurchases,
+                    onDismiss = { viewModel.openPaywallDialog(open = false) },
+                )
             }
 
             if (state.isCircleOfFifthsOpen) {

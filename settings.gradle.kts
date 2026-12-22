@@ -7,8 +7,8 @@ pluginManagement {
                 includeGroupByRegex("com\\.google.*")
             }
         }
-        mavenCentral()
         gradlePluginPortal()
+        mavenCentral()
     }
 
 }

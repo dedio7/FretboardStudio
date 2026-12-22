@@ -1,5 +1,7 @@
 package com.dedio.fretboardstudio.model
 
+import com.dedio.fretboardstudio.billing.BillingMessage
+
 enum class UiLanguage(val displayName: String) {
     ITALIAN("Italiano"),
     ENGLISH("English")
@@ -177,4 +179,109 @@ class UiStrings(private val language: UiLanguage) {
             VisualTheme.PLAYFUL -> "Cream, berry, mango, and mint with a cherrywood fretboard"
             VisualTheme.VIBRANT -> "Coral, turquoise, and yellow over midnight blue"
         }
+
+    val proBadge get() = "PRO"
+    val proSection get() = if (language == UiLanguage.ITALIAN) "Fretboard Studio Pro" else "Fretboard Studio Pro"
+    val proBuy get() = if (language == UiLanguage.ITALIAN) "Acquista Pro" else "Buy Pro"
+    val proRestore get() = if (language == UiLanguage.ITALIAN) "Ripristina acquisti" else "Restore purchases"
+    val proBenefits get() = if (language == UiLanguage.ITALIAN) {
+        "Tutte le scale e i modi · Accordi di 7ª ed estesi · Tutte le accordature · Preset illimitati · Temi aggiuntivi"
+    } else {
+        "All scales and modes · 7th and extended chords · All tunings · Unlimited presets · Extra themes"
+    }
+    val proOneTime get() = if (language == UiLanguage.ITALIAN) {
+        "Pagamento unico, nessun abbonamento. Sblocco permanente su questo account Google."
+    } else {
+        "One-time payment, no subscription. Permanent unlock on this Google account."
+    }
+    val proPriceUnavailable get() = if (language == UiLanguage.ITALIAN) {
+        "Prezzo non disponibile. Riprova tra poco: l’acquisto resta disabilitato finché Play non risponde."
+    } else {
+        "Price unavailable. Please try again shortly; buying stays disabled until Play responds."
+    }
+    val proPending get() = if (language == UiLanguage.ITALIAN) {
+        "Pagamento in attesa: completa l’approvazione su Google Play. Il Pro si attiverà quando il pagamento sarà confermato."
+    } else {
+        "Payment pending: finish the approval in Google Play. Pro will unlock once the payment is confirmed."
+    }
+    val proStatusFree get() = if (language == UiLanguage.ITALIAN) {
+        "Versione gratuita: alcune funzioni avanzate richiedono Pro."
+    } else {
+        "Free version: some advanced features require Pro."
+    }
+    val proStatusPurchased get() = if (language == UiLanguage.ITALIAN) {
+        "Pro attivo. Grazie!"
+    } else {
+        "Pro is active. Thank you!"
+    }
+    val proStatusLegacy get() = if (language == UiLanguage.ITALIAN) {
+        "Pro attivo: grazie per aver installato Fretboard Studio fin dall’inizio."
+    } else {
+        "Pro is active: thank you for installing Fretboard Studio from the beginning."
+    }
+    val proStatusPending get() = if (language == UiLanguage.ITALIAN) {
+        "Pagamento Pro in attesa di conferma."
+    } else {
+        "Pro payment awaiting confirmation."
+    }
+    val proStatusUnknown get() = if (language == UiLanguage.ITALIAN) {
+        "Verifica dello stato Pro in corso..."
+    } else {
+        "Checking Pro status..."
+    }
+    val proPresetLimit get() = if (language == UiLanguage.ITALIAN) {
+        "Nella versione gratuita puoi creare fino a 3 preset personali. Quelli già salvati restano tutti disponibili."
+    } else {
+        "The free version lets you create up to 3 custom presets. Presets you already saved stay available."
+    }
+    val proLockedFeature get() = if (language == UiLanguage.ITALIAN) {
+        "Questa funzione è Pro. Tocca per sbloccarla."
+    } else {
+        "This is a Pro feature. Tap to unlock."
+    }
+
+    fun billingMessage(message: BillingMessage): String = when (message) {
+        BillingMessage.PURCHASED -> if (language == UiLanguage.ITALIAN) {
+            "Acquisto completato: Pro è attivo."
+        } else {
+            "Purchase complete: Pro is active."
+        }
+        BillingMessage.PURCHASE_PENDING -> proPending
+        BillingMessage.PURCHASE_CANCELLED -> if (language == UiLanguage.ITALIAN) {
+            "Acquisto annullato."
+        } else {
+            "Purchase cancelled."
+        }
+        BillingMessage.ALREADY_OWNED -> if (language == UiLanguage.ITALIAN) {
+            "Hai già Pro su questo account Google."
+        } else {
+            "You already own Pro on this Google account."
+        }
+        BillingMessage.RESTORE_FOUND -> if (language == UiLanguage.ITALIAN) {
+            "Acquisto Pro ritrovato e ripristinato."
+        } else {
+            "Pro purchase found and restored."
+        }
+        BillingMessage.RESTORE_NOTHING -> if (language == UiLanguage.ITALIAN) {
+            "Nessun acquisto Pro trovato su questo account Google."
+        } else {
+            "No Pro purchase found on this Google account."
+        }
+        BillingMessage.PRODUCT_UNAVAILABLE -> proPriceUnavailable
+        BillingMessage.BILLING_UNAVAILABLE -> if (language == UiLanguage.ITALIAN) {
+            "Google Play non è disponibile su questo dispositivo. Riprova più tardi."
+        } else {
+            "Google Play is unavailable on this device. Please try again later."
+        }
+        BillingMessage.NETWORK_UNAVAILABLE -> if (language == UiLanguage.ITALIAN) {
+            "Rete non disponibile. Riprova quando sei online."
+        } else {
+            "Network unavailable. Please try again when online."
+        }
+        BillingMessage.PURCHASE_FAILED -> if (language == UiLanguage.ITALIAN) {
+            "Acquisto non completato. Riprova tra poco."
+        } else {
+            "Purchase did not complete. Please try again shortly."
+        }
+    }
 }

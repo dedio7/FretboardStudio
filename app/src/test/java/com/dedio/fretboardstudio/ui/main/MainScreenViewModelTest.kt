@@ -1,6 +1,9 @@
 package com.dedio.fretboardstudio.ui.main
 
 import com.dedio.fretboardstudio.TestSettingsStorage
+import com.dedio.fretboardstudio.billing.EntitlementSnapshot
+import com.dedio.fretboardstudio.billing.InMemoryEntitlementStorage
+import com.dedio.fretboardstudio.billing.ProServices
 import com.dedio.fretboardstudio.model.DotLabelMode
 import com.dedio.fretboardstudio.model.GuitarTuning
 import com.dedio.fretboardstudio.model.NoteNotation
@@ -32,11 +35,26 @@ class MainScreenViewModelTest {
     @Before
     fun resetSettings() {
         SettingsRepository.resetForTests()
+        resetEntitlement()
     }
 
     @After
     fun clearSettings() {
         SettingsRepository.resetForTests()
+        resetEntitlement()
+    }
+
+    private fun resetEntitlement() {
+        ProServices.resetForTests()
+        ProServices.entitlement.initialize()
+    }
+
+    /** Existing tests exercise advanced selections: grant the entitlement explicitly. */
+    private fun grantPro() {
+        ProServices.resetForTests(
+            storage = InMemoryEntitlementStorage(EntitlementSnapshot(purchased = true)),
+        )
+        ProServices.entitlement.initialize()
     }
 
     @Test
@@ -61,6 +79,7 @@ class MainScreenViewModelTest {
                 )
             )
         )
+        grantPro()
 
         val state = TriadViewModel().uiState.first()
         assertEquals(UiLanguage.ITALIAN, state.language)
@@ -77,6 +96,7 @@ class MainScreenViewModelTest {
     fun changingDisplayOptionsPersistsThem() = runTest {
         val storage = TestSettingsStorage()
         SettingsRepository.setStorageForTests(storage)
+        grantPro()
         val viewModel = TriadViewModel()
 
         viewModel.setLanguage(UiLanguage.ITALIAN)
@@ -111,6 +131,7 @@ class MainScreenViewModelTest {
 
     @Test
     fun selectingRootAndScaleRecalculatesScaleNotes() = runTest {
+        grantPro()
         val viewModel = TriadViewModel()
 
         viewModel.selectRoot(Pitch(9))

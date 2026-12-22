@@ -48,6 +48,7 @@ import com.dedio.fretboardstudio.model.CircleOfFifthsRepository
 import com.dedio.fretboardstudio.model.DotLabelMode
 import com.dedio.fretboardstudio.model.FretboardDisplayScope
 import com.dedio.fretboardstudio.model.FretboardOrientation
+import com.dedio.fretboardstudio.model.FeatureGate
 import com.dedio.fretboardstudio.model.TriadCalculator
 import com.dedio.fretboardstudio.model.UiStrings
 import com.dedio.fretboardstudio.ui.TriadUiState
@@ -145,7 +146,9 @@ fun ReferenceVisualizerContent(
                 TuningSelector(
                     selectedTuning = state.selectedTuning,
                     onTuningSelected = viewModel::selectTuning,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    isProTuning = { FeatureGate.isPro(it) },
+                    proBadge = strings.proBadge,
                 )
 
                 ControlLabel(strings.rootNote)
@@ -225,7 +228,9 @@ fun ReferenceVisualizerContent(
                 ScaleCategorySelector(
                     selectedScale = state.selectedScale,
                     language = state.language,
-                    onScaleSelected = viewModel::selectScale
+                    onScaleSelected = viewModel::selectScale,
+                    isProScale = { FeatureGate.isPro(it) },
+                    proBadge = strings.proBadge,
                 )
 
                 ControlLabel(strings.targetNotes)

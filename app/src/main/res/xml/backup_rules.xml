@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Preset e impostazioni restano solo sul dispositivo: escludiamo tutti i
-    domini dal backup. Usato su dispositivi con API <= 30.
+    Preset, impostazioni e stato Pro restano solo sul dispositivo: escludiamo
+    tutti i domini dal backup. Usato su dispositivi con API <= 30.
 -->
 <full-backup-content>
     <exclude domain="root" />

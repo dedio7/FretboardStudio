@@ -1,6 +1,13 @@
 package com.dedio.fretboardstudio.ui
 
+import android.app.Activity
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.dedio.fretboardstudio.billing.BillingMessage
+import com.dedio.fretboardstudio.billing.BillingController
+import com.dedio.fretboardstudio.billing.ProProductInfo
+import com.dedio.fretboardstudio.billing.ProServices
+import com.dedio.fretboardstudio.billing.ProStatus
 import com.dedio.fretboardstudio.model.ChordDictionaryRepository
 import com.dedio.fretboardstudio.model.ChordPreset
 import com.dedio.fretboardstudio.model.ChordSlot
@@ -8,6 +15,7 @@ import com.dedio.fretboardstudio.model.PresetRepository
 import com.dedio.fretboardstudio.model.ChordTypeInfo
 import com.dedio.fretboardstudio.model.DotLabelMode
 import com.dedio.fretboardstudio.model.FretNote
+import com.dedio.fretboardstudio.model.FeatureGate
 import com.dedio.fretboardstudio.model.GuitarConstants
 import com.dedio.fretboardstudio.model.GuitarTuning
 import com.dedio.fretboardstudio.model.NoteNotation
@@ -25,6 +33,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 enum class VisualizerMode { SCALES, TRIADS, DICTIONARY }
 
@@ -77,21 +86,27 @@ data class TriadUiState(
     val pendingDeletePresetId: String? = null,
     val pendingRestoreDefaults: Boolean = false,
     val savedPresets: List<ChordPreset> = PresetRepository.getPresets(),
+    val proStatus: ProStatus = ProStatus(),
+    val proProductInfo: ProProductInfo = ProProductInfo(),
+    val isPaywallOpen: Boolean = false,
+    val billingMessage: BillingMessage? = null,
 ) {
     companion object {
         /** Builds the workspace from preferences while keeping selections transient. */
-        fun fromSettings(settings: AppSettings) = TriadUiState(
-            selectedTuning = settings.tuning,
+        fun fromSettings(settings: AppSettings, hasPro: Boolean = false) = TriadUiState(
+            selectedTuning = FeatureGate.effectiveTuning(settings.tuning, hasPro),
             notation = settings.notation,
             language = settings.language,
             dotLabelMode = settings.dotLabelMode,
             showTuningNotes = settings.showTuningNotes,
             highlightTonic = settings.highlightTonic,
             isLeftHanded = settings.isLeftHanded,
-            visualTheme = settings.theme,
+            visualTheme = FeatureGate.effectiveTheme(settings.theme, hasPro),
         )
     }
 }
+
+val TriadUiState.isPro: Boolean get() = proStatus.isPro
 
 /** Chords that actually contribute markers to the fretboard. */
 val TriadUiState.visibleChordSlots: List<ChordSlot>
@@ -106,10 +121,80 @@ val TriadUiState.selectedChordSlot: ChordSlot?
 class TriadViewModel(
     private val settingsRepository: SettingsRepository = SettingsRepository,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(TriadUiState.fromSettings(settingsRepository.current()))
+    private val billing: BillingController get() = ProServices.billing
+    private val _uiState = MutableStateFlow(
+        TriadUiState.fromSettings(
+            settingsRepository.current(),
+            hasPro = ProServices.entitlement.status.value.isPro,
+        ).copy(
+            // Same values the collectors below will emit: no post-construction state jump.
+            proStatus = ProServices.entitlement.status.value,
+            proProductInfo = billing.productInfo.value,
+        )
+    )
     val uiState: StateFlow<TriadUiState> = _uiState.asStateFlow()
 
     init {
+        setProStatus(ProServices.entitlement.status.value)
+        viewModelScope.launch {
+            ProServices.entitlement.status.collect { status -> setProStatus(status) }
+        }
+        viewModelScope.launch {
+            billing.productInfo.collect { info ->
+                _uiState.update { it.copy(proProductInfo = info) }
+            }
+        }
+        viewModelScope.launch {
+            billing.messages.collect { message ->
+                _uiState.update { it.copy(billingMessage = message) }
+            }
+        }
+        recalculate()
+    }
+
+    /** Applies a refund/restore without deleting the saved Pro tuning/theme preference. */
+    fun setProStatus(status: ProStatus) {
+        val hadPro = _uiState.value.isPro
+        val hasPro = status.isPro
+        _uiState.update { current ->
+            val saved = settingsRepository.current()
+            var tuning = current.selectedTuning
+            var theme = current.visualTheme
+            var scale = current.selectedScale
+            var triadType = current.selectedTriadType
+            var dictionaryType = current.selectedDictionaryType
+            var dictionaryPosition = current.selectedDictionaryPosition
+            var slots = current.triadSequenceSlots
+
+            if (!hasPro) {
+                tuning = FeatureGate.effectiveTuning(tuning, false)
+                theme = FeatureGate.effectiveTheme(theme, false)
+                scale = FeatureGate.effectiveScale(scale, false)
+                triadType = FeatureGate.effectiveTriad(triadType, false)
+                dictionaryType = FeatureGate.effectiveChordType(dictionaryType, false)
+                dictionaryPosition = 0
+                slots = slots.map { slot ->
+                    slot.copy(quality = FeatureGate.effectiveTriad(slot.quality, false))
+                }
+            } else if (!hadPro) {
+                // Restored/refunded-then-repurchased users get their saved Pro choices back.
+                tuning = FeatureGate.effectiveTuning(saved.tuning, true)
+                theme = FeatureGate.effectiveTheme(saved.theme, true)
+            }
+
+            current.copy(
+                proStatus = status,
+                selectedTuning = tuning,
+                visualTheme = theme,
+                selectedScale = scale,
+                selectedTargetDegrees = current.selectedTargetDegrees
+                    .intersect((1..scale.degreeLabels.size).toSet()),
+                selectedTriadType = triadType,
+                selectedDictionaryType = dictionaryType,
+                selectedDictionaryPosition = dictionaryPosition,
+                triadSequenceSlots = slots,
+            )
+        }
         recalculate()
     }
 
@@ -176,6 +261,10 @@ class TriadViewModel(
     }
 
     fun selectDictionaryType(type: ChordTypeInfo) {
+        if (!_uiState.value.isPro && FeatureGate.isPro(type)) {
+            openPaywallDialog(open = true)
+            return
+        }
         _uiState.update {
             it.copy(
                 visualizerMode = VisualizerMode.DICTIONARY,
@@ -203,6 +292,10 @@ class TriadViewModel(
     }
 
     fun selectScale(scale: ScaleType) {
+        if (!_uiState.value.isPro && FeatureGate.isPro(scale)) {
+            openPaywallDialog(open = true)
+            return
+        }
         _uiState.update { current ->
             current.copy(
                 selectedScale = scale,
@@ -216,6 +309,10 @@ class TriadViewModel(
 
     /** Applies a circle-of-fifths key to whichever music view is currently active. */
     fun selectCircleKey(pitch: Pitch, scale: ScaleType) {
+        if (!_uiState.value.isPro && FeatureGate.isPro(scale)) {
+            openPaywallDialog(open = true)
+            return
+        }
         _uiState.update { current ->
             val slots = if (current.visualizerMode == VisualizerMode.TRIADS) {
                 current.updateSelectedSlot { it.copy(root = pitch) }
@@ -269,6 +366,10 @@ class TriadViewModel(
         settingsRepository.update(transform)
 
     fun selectTuning(tuning: GuitarTuning) {
+        if (!_uiState.value.isPro && FeatureGate.isPro(tuning)) {
+            openPaywallDialog(open = true)
+            return
+        }
         _uiState.update { it.copy(selectedTuning = tuning) }
         savePreference { it.copy(tuning = tuning) }
         recalculate()
@@ -297,6 +398,10 @@ class TriadViewModel(
     }
 
     fun setVisualTheme(theme: VisualTheme) {
+        if (!_uiState.value.isPro && FeatureGate.isPro(theme)) {
+            openPaywallDialog(open = true)
+            return
+        }
         _uiState.update { it.copy(visualTheme = theme) }
         savePreference { it.copy(theme = theme) }
     }
@@ -316,6 +421,23 @@ class TriadViewModel(
 
     fun openCircleOfFifthsDialog(open: Boolean) {
         _uiState.update { it.copy(isCircleOfFifthsOpen = open) }
+    }
+
+    fun openPaywallDialog(open: Boolean) {
+        _uiState.update { it.copy(isPaywallOpen = open) }
+        if (open) billing.refreshPurchases()
+    }
+
+    fun purchasePro(activity: Activity) {
+        billing.purchase(activity)
+    }
+
+    fun restorePurchases() {
+        billing.restorePurchases()
+    }
+
+    fun dismissBillingMessage() {
+        _uiState.update { it.copy(billingMessage = null) }
     }
 
     // Triad Sequence Management Methods (max 5 slots)
@@ -424,6 +546,14 @@ class TriadViewModel(
     }
 
     fun updateChordSlot(id: String, updateFn: (ChordSlot) -> ChordSlot) {
+        val before = _uiState.value.triadSequenceSlots.firstOrNull { it.id == id }
+        val proposed = before?.let(updateFn)
+        if (!_uiState.value.isPro && before != null && proposed != null &&
+            proposed.quality != before.quality && FeatureGate.isPro(proposed.quality)
+        ) {
+            openPaywallDialog(open = true)
+            return
+        }
         _uiState.update { current ->
             val updated = current.triadSequenceSlots.map { slot ->
                 if (slot.id == id) updateFn(slot) else slot
@@ -487,7 +617,15 @@ class TriadViewModel(
         recalculate()
     }
 
+    private fun canCreatePreset(): Boolean {
+        val userCount = FeatureGate.countUserPresets(_uiState.value.savedPresets)
+        val allowed = FeatureGate.canCreatePreset(userCount, _uiState.value.isPro)
+        if (!allowed) openPaywallDialog(open = true)
+        return allowed
+    }
+
     fun saveCurrentPreset(name: String = "Progressione ${_uiState.value.savedPresets.size + 1}") {
+        if (!canCreatePreset()) return
         val newPreset = ChordPreset(
             name = name,
             slots = _uiState.value.triadSequenceSlots.mapIndexed { idx, slot ->
@@ -583,6 +721,7 @@ class TriadViewModel(
     }
 
     fun duplicatePreset(presetId: String) {
+        if (!canCreatePreset()) return
         val source = _uiState.value.savedPresets.firstOrNull { it.id == presetId } ?: return
         val suffix = if (_uiState.value.language == UiLanguage.ITALIAN) " (copia)" else " (copy)"
         PresetRepository.duplicatePreset(presetId, source.name + suffix)

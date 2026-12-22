@@ -46,6 +46,7 @@ import com.dedio.fretboardstudio.model.ChordCategory
 import com.dedio.fretboardstudio.model.ChordDictionaryRepository
 import com.dedio.fretboardstudio.model.CircleOfFifthsRepository
 import com.dedio.fretboardstudio.model.DotLabelMode
+import com.dedio.fretboardstudio.model.FeatureGate
 import com.dedio.fretboardstudio.model.Pitch
 import com.dedio.fretboardstudio.model.TriadInversion
 import com.dedio.fretboardstudio.model.TriadType
@@ -100,6 +101,8 @@ private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
     val strings = UiStrings(state.language)
     val expandedSlotId = state.expandedSlotId
     val openPresetMenuId = remember { mutableStateOf<String?>(null) }
+    val presetLimitReached = !state.proStatus.isPro &&
+        FeatureGate.countUserPresets(state.savedPresets) >= FeatureGate.FREE_USER_PRESET_LIMIT
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp),
@@ -109,7 +112,9 @@ private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
         TuningSelector(
             selectedTuning = state.selectedTuning,
             onTuningSelected = viewModel::selectTuning,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            isProTuning = { FeatureGate.isPro(it) },
+            proBadge = strings.proBadge,
         )
 
         PanelSection(strings.display)
@@ -225,7 +230,15 @@ private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text(strings.duplicatePreset) },
+                                    text = {
+                                        Text(
+                                            if (presetLimitReached) {
+                                                "${strings.duplicatePreset} · ${strings.proBadge}"
+                                            } else {
+                                                strings.duplicatePreset
+                                            }
+                                        )
+                                    },
                                     onClick = {
                                         viewModel.duplicatePreset(preset.id)
                                         openPresetMenuId.value = null
@@ -256,10 +269,19 @@ private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
                         }
                     }
                 }
+                if (presetLimitReached) {
+                    Text(
+                        text = strings.proPresetLimit,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                    )
+                }
                 PanelChip(
                     text = "+ " + strings.savePreset,
                     selected = false,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    isPro = presetLimitReached,
+                    proBadge = strings.proBadge,
                 ) {
                     viewModel.saveCurrentPreset()
                 }
@@ -506,7 +528,9 @@ private fun TriadControls(state: TriadUiState, viewModel: TriadViewModel) {
                                 PanelChip(
                                     text = strings.triadTypeName(type),
                                     selected = slot.quality == type,
-                                    modifier = Modifier.weight(1f)
+                                    modifier = Modifier.weight(1f),
+                                    isPro = FeatureGate.isPro(type),
+                                    proBadge = strings.proBadge,
                                 ) { viewModel.updateChordSlot(slot.id) { it.copy(quality = type) } }
                             }
                             if (row.size < 3) repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
@@ -571,7 +595,9 @@ private fun ChordDictionaryControls(state: TriadUiState, viewModel: TriadViewMod
         TuningSelector(
             selectedTuning = state.selectedTuning,
             onTuningSelected = viewModel::selectTuning,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            isProTuning = { FeatureGate.isPro(it) },
+            proBadge = strings.proBadge,
         )
         PanelSection(strings.display)
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
@@ -593,7 +619,9 @@ private fun ChordDictionaryControls(state: TriadUiState, viewModel: TriadViewMod
                 PanelChip(
                     text = strings.chordCategory(item),
                     selected = category == item,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    isPro = FeatureGate.isPro(item),
+                    proBadge = strings.proBadge,
                 ) {
                     viewModel.selectDictionaryType(ChordDictionaryRepository.ALL_TYPES.first { it.category == item })
                 }
@@ -606,7 +634,9 @@ private fun ChordDictionaryControls(state: TriadUiState, viewModel: TriadViewMod
                     PanelChip(
                         text = strings.chordTypeName(type),
                         selected = selectedType.id == type.id,
-                        modifier = Modifier.weight(1f).semantics { contentDescription = strings.chordTypeName(type) }
+                        modifier = Modifier.weight(1f).semantics { contentDescription = strings.chordTypeName(type) },
+                        isPro = FeatureGate.isPro(type),
+                        proBadge = strings.proBadge,
                     ) {
                         viewModel.selectDictionaryType(type)
                     }
@@ -661,9 +691,16 @@ private fun PanelSection(text: String) {
 }
 
 @Composable
-private fun PanelChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun PanelChip(
+    text: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    isPro: Boolean = false,
+    proBadge: String = "PRO",
+    onClick: () -> Unit,
+) {
     Text(
-        text = text,
+        text = if (isPro) "$text · $proBadge" else text,
         modifier = modifier.clip(RoundedCornerShape(8.dp))
             .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .2f) else MaterialTheme.colorScheme.background)
             .clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 8.dp),

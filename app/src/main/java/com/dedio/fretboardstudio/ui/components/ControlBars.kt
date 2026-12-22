@@ -28,8 +28,15 @@ fun TuningSelector(
     selectedTuning: GuitarTuning,
     onTuningSelected: (GuitarTuning) -> Unit,
     modifier: Modifier = Modifier,
+    isProTuning: (GuitarTuning) -> Boolean = { false },
+    proBadge: String = "PRO",
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val selectedLabel = if (isProTuning(selectedTuning)) {
+        "${selectedTuning.title}  · $proBadge  ▾"
+    } else {
+        "${selectedTuning.title}  ▾"
+    }
 
     Box(modifier = modifier) {
         Box(
@@ -43,7 +50,7 @@ fun TuningSelector(
             contentAlignment = Alignment.CenterStart
         ) {
             Text(
-                text = "${selectedTuning.title}  ▾",
+                text = selectedLabel,
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
             )
@@ -52,7 +59,9 @@ fun TuningSelector(
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             GuitarTuning.entries.forEach { tuning ->
                 DropdownMenuItem(
-                    text = { Text(tuning.title) },
+                    text = {
+                        Text(if (isProTuning(tuning)) "${tuning.title} · $proBadge" else tuning.title)
+                    },
                     onClick = {
                         onTuningSelected(tuning)
                         expanded = false

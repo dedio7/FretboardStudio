@@ -12,8 +12,9 @@ android {
         applicationId = "com.dedio.fretboardstudio"
         minSdk = 24
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.0"
+        // Proposta per il rilascio freemium: confermare prima della pubblicazione.
+        versionCode = 5
+        versionName = "1.1"
     }
 
     buildTypes {
@@ -49,6 +50,9 @@ dependencies {
   val composeBom = platform(libs.androidx.compose.bom)
   implementation(composeBom)
   androidTestImplementation(composeBom)
+
+  // Google Play Billing (one-time Pro unlock)
+  implementation(libs.billing)
 
   // Core Android dependencies
   implementation(libs.androidx.core.ktx)

@@ -71,7 +71,9 @@ fun RootNoteGrid(
 fun ScaleCategorySelector(
     selectedScale: ScaleType,
     language: UiLanguage = UiLanguage.ENGLISH,
-    onScaleSelected: (ScaleType) -> Unit
+    onScaleSelected: (ScaleType) -> Unit,
+    isProScale: (ScaleType) -> Boolean = { false },
+    proBadge: String = "PRO",
 ) {
     var expandedCategory by remember(selectedScale.category) { mutableStateOf(selectedScale.category) }
     val groups = ScaleType.values().groupBy { it.category }
@@ -105,7 +107,11 @@ fun ScaleCategorySelector(
                         contentAlignment = Alignment.CenterStart
                     ) {
                         Text(
-                            UiStrings(language).scaleTitle(scale),
+                            if (isProScale(scale)) {
+                                "${UiStrings(language).scaleTitle(scale)} · $proBadge"
+                            } else {
+                                UiStrings(language).scaleTitle(scale)
+                            },
                             color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
