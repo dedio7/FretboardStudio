@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dedio.fretboardstudio.model.CircleKeyStep
+import com.dedio.fretboardstudio.model.CircleOfFifthsRepository
 import com.dedio.fretboardstudio.model.NoteNotation
 import com.dedio.fretboardstudio.model.Pitch
 import com.dedio.fretboardstudio.model.ScaleType
@@ -45,28 +47,8 @@ import com.dedio.fretboardstudio.model.UiStrings
 import kotlin.math.cos
 import kotlin.math.sin
 
-private data class CircleKey(
-    val major: Int,
-    val minor: Int,
-    val accidentals: Int,
-    val sharp: Boolean,
-)
-
 /** Clockwise from C: each step is a perfect fifth up; the inner ring is its relative minor. */
-private val CIRCLE_KEYS = listOf(
-    CircleKey(major = 0, minor = 9, accidentals = 0, sharp = false),
-    CircleKey(major = 7, minor = 4, accidentals = 1, sharp = true),
-    CircleKey(major = 2, minor = 11, accidentals = 2, sharp = true),
-    CircleKey(major = 9, minor = 6, accidentals = 3, sharp = true),
-    CircleKey(major = 4, minor = 1, accidentals = 4, sharp = true),
-    CircleKey(major = 11, minor = 8, accidentals = 5, sharp = true),
-    CircleKey(major = 6, minor = 3, accidentals = 6, sharp = true),
-    CircleKey(major = 1, minor = 10, accidentals = 5, sharp = false), // Db / Bbm
-    CircleKey(major = 8, minor = 5, accidentals = 5, sharp = false),
-    CircleKey(major = 3, minor = 0, accidentals = 4, sharp = false),
-    CircleKey(major = 10, minor = 7, accidentals = 3, sharp = false),
-    CircleKey(major = 5, minor = 2, accidentals = 2, sharp = false),
-)
+private val CIRCLE_KEYS: List<CircleKeyStep> = CircleOfFifthsRepository.STEPS
 
 private val CIRCLE_SIZE = 248.dp
 private val OUTER_RADIUS = 100.dp
@@ -84,11 +66,11 @@ fun CircleOfFifthsDialog(
     onDismiss: () -> Unit,
 ) {
     val strings = UiStrings(language)
-    val activeKey = CIRCLE_KEYS.firstOrNull { key ->
+    val activeKey = CIRCLE_KEYS.firstOrNull { step ->
         if (selectedScale == ScaleType.MINOR_NATURAL) {
-            key.minor == selectedRoot.semitone
+            step.minorPitch.semitone == selectedRoot.semitone
         } else {
-            key.major == selectedRoot.semitone
+            step.majorPitch.semitone == selectedRoot.semitone
         }
     } ?: CIRCLE_KEYS.first()
 
@@ -116,7 +98,14 @@ fun CircleOfFifthsDialog(
                     onKeySelected = onKeySelected,
                 )
                 Text(
-                    text = strings.circleKeySignature(activeKey.accidentals, activeKey.sharp),
+                    text = if (activeKey.isTritoneDual) {
+                        strings.circleDualSignature
+                    } else {
+                        strings.circleKeySignature(
+                            activeKey.sharpCount + activeKey.flatCount,
+                            activeKey.sharpCount > 0,
+                        )
+                    },
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center,
@@ -166,7 +155,7 @@ private fun CircleWheel(
     strings: UiStrings,
     selectedRoot: Pitch,
     selectedScale: ScaleType,
-    activeKey: CircleKey,
+    activeKey: CircleKeyStep,
     onKeySelected: (Pitch, ScaleType) -> Unit,
 ) {
     val ringColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
@@ -202,14 +191,14 @@ private fun CircleWheel(
             }
         }
 
-        CIRCLE_KEYS.forEachIndexed { index, key ->
-            val preferFlat = !key.sharp
-            val majorName = Pitch(key.major).getDisplayName(notation, preferFlat)
-            val minorName = Pitch(key.minor).getDisplayName(notation, preferFlat)
+        CIRCLE_KEYS.forEachIndexed { index, step ->
+            val preferFlat = step.preferFlat
+            val majorName = step.majorPitch.getDisplayName(notation, preferFlat)
+            val minorName = step.minorPitch.getDisplayName(notation, preferFlat)
             CircleKeyChip(
                 text = majorName,
                 contentDescription = "$majorName ${strings.circleMajor}",
-                selected = selectedRoot.semitone == key.major && selectedScale == ScaleType.MAJOR,
+                selected = selectedRoot == step.majorPitch && selectedScale == ScaleType.MAJOR,
                 selectedContainer = MaterialTheme.colorScheme.primary,
                 selectedContent = MaterialTheme.colorScheme.onPrimary,
                 unselectedContainer = MaterialTheme.colorScheme.surfaceVariant,
@@ -218,12 +207,12 @@ private fun CircleWheel(
                 modifier = Modifier
                     .circleChipOffset(index, OUTER_RADIUS)
                     .size(OUTER_CHIP),
-                onClick = { onKeySelected(Pitch(key.major), ScaleType.MAJOR) },
+                onClick = { onKeySelected(step.majorPitch, ScaleType.MAJOR) },
             )
             CircleKeyChip(
                 text = "${minorName}m",
                 contentDescription = "$minorName ${strings.circleMinor}",
-                selected = selectedRoot.semitone == key.minor && selectedScale == ScaleType.MINOR_NATURAL,
+                selected = selectedRoot == step.minorPitch && selectedScale == ScaleType.MINOR_NATURAL,
                 selectedContainer = MaterialTheme.colorScheme.tertiary,
                 selectedContent = MaterialTheme.colorScheme.onTertiary,
                 unselectedContainer = MaterialTheme.colorScheme.surface,
@@ -232,7 +221,7 @@ private fun CircleWheel(
                 modifier = Modifier
                     .circleChipOffset(index, INNER_RADIUS)
                     .size(INNER_CHIP),
-                onClick = { onKeySelected(Pitch(key.minor), ScaleType.MINOR_NATURAL) },
+                onClick = { onKeySelected(step.minorPitch, ScaleType.MINOR_NATURAL) },
             )
         }
 
@@ -248,7 +237,7 @@ private fun CircleWheel(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
-                    text = selectedRoot.getDisplayName(notation, preferFlat = !activeKey.sharp),
+                    text = selectedRoot.getDisplayName(notation, preferFlat = activeKey.preferFlat),
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,

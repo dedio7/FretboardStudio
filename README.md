@@ -16,7 +16,7 @@ Everything runs locally on the device: no account, no internet connection, no An
 
 - Kotlin and Jetpack Compose (Material 3)
 - Single-module Android app (`:app`), `minSdk 24`
-- Unit tests cover music theory, the chord dictionary, presets, settings and the metronome
+- Unit tests cover music theory, the circle of fifths (flat/sharp spelling), the chord dictionary, presets, settings and the metronome
 
 ## Building
 

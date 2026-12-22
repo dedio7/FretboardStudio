@@ -687,9 +687,9 @@ private fun calculateFingerHints(voicingNotes: List<FretNote>): Map<Pair<Int, In
 private fun ScaleNoteBadge(
     note: FretNote,
     notation: NoteNotation,
-    preferFlat: Boolean = false,
     displayMode: BadgeDisplayMode,
     modifier: Modifier = Modifier,
+    preferFlat: Boolean = false,
     dotLabelMode: DotLabelMode = DotLabelMode.NOTES,
     isChordTarget: Boolean = false,
     showTonicIndicator: Boolean = false,
@@ -751,9 +751,9 @@ private fun SingleChordNoteBadge(
     note: FretNote,
     occupant: ChordOccupant,
     notation: NoteNotation,
-    preferFlat: Boolean = false,
     dotLabelMode: DotLabelMode,
     modifier: Modifier = Modifier,
+    preferFlat: Boolean = false,
     showTonicIndicator: Boolean = false,
     onClick: () -> Unit
 ) {
@@ -805,9 +805,9 @@ private fun SharedChordNoteBadge(
     note: FretNote,
     occupants: List<ChordOccupant>,
     notation: NoteNotation,
-    preferFlat: Boolean = false,
     dotLabelMode: DotLabelMode,
     modifier: Modifier = Modifier,
+    preferFlat: Boolean = false,
     showTonicIndicator: Boolean = false,
     onClick: () -> Unit
 ) {
@@ -1137,9 +1137,9 @@ private fun NeonGlowNoteBadge(
     role: TriadRole,
     triadType: TriadType,
     notation: NoteNotation,
-    preferFlat: Boolean = false,
     displayMode: BadgeDisplayMode,
     modifier: Modifier = Modifier,
+    preferFlat: Boolean = false,
     dotLabelMode: DotLabelMode = DotLabelMode.NOTES,
     showChordTargets: Boolean = true,
     isTargetNote: Boolean = false,
