@@ -34,7 +34,7 @@ Users who installed before the release cutoff receive Pro automatically. The cut
 - Kotlin and Jetpack Compose (Material 3)
 - Single-module Android app (`:app`), `minSdk 24`
 - Google Play Billing 9.2.1 (no KTX, no analytics, no ads, no backend)
-- Unit tests cover music theory, the chord dictionary, presets, settings, the metronome and the full Free/Pro gate
+- Unit tests cover music theory, the circle of fifths (flat/sharp spelling), the chord dictionary, presets, settings, the metronome and the full Free/Pro gate
 
 ## Building
 

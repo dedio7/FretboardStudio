@@ -1,6 +1,6 @@
 package com.dedio.fretboardstudio.ui.main
 
-import android.app.Activity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -27,7 +27,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -64,7 +63,7 @@ fun MainScreen(
     var activePanel by rememberSaveable { mutableStateOf(SidePanel.CONTROLS) }
     val strings = UiStrings(state.language)
     val snackbarHostState = remember { SnackbarHostState() }
-    val activity = LocalContext.current as? Activity
+    val activity = LocalActivity.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
     state.billingMessage?.let { message ->

@@ -12,7 +12,6 @@ android {
         applicationId = "com.dedio.fretboardstudio"
         minSdk = 24
         targetSdk = 37
-        // Proposta per il rilascio freemium: confermare prima della pubblicazione.
         versionCode = 5
         versionName = "1.1"
     }

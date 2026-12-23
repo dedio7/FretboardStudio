@@ -1,6 +1,6 @@
 # Informativa sulla privacy — Fretboard Studio
 
-**Ultimo aggiornamento: 21 dicembre 2026**
+**Ultimo aggiornamento: 22 dicembre 2026**
 
 Fretboard Studio (`com.dedio.fretboardstudio`) è un'applicazione per lo studio della teoria musicale applicata alla chitarra. La presente informativa spiega come l'app tratta i dati personali.
 
@@ -10,8 +10,6 @@ Il titolare del trattamento è lo sviluppatore dell'applicazione:
 
 **Nome:** Alfredo Di Marco  
 **Email di contatto:** dedio7@gmail.com
-
-> Sostituisci i campi tra parentesi quadre prima di pubblicare l'URL della privacy policy.
 
 ## 2. Ambito
 
@@ -91,7 +89,7 @@ Per domande o richieste relative alla privacy, scrivi a: **dedio7@gmail.com**.
 
 # English version — Privacy Policy
 
-**Last updated: 21 December 2026**
+**Last updated: 22 December 2026**
 
 Fretboard Studio (`com.dedio.fretboardstudio`) is a music-theory app for guitar players. This policy explains how the app handles personal data.
 
@@ -99,10 +97,8 @@ Fretboard Studio (`com.dedio.fretboardstudio`) is a music-theory app for guitar 
 
 The data controller is the developer of the application:
 
-**Name:** [insert name or company name]  
-**Contact email:** [insert public email address]
-
-> Replace the placeholders before publishing the privacy policy URL.
+**Name:** Alfredo Di Marco  
+**Contact email:** dedio7@gmail.com
 
 ## 2. Scope
 
@@ -176,4 +172,4 @@ Any changes will be published by updating the date at the top of this document. 
 
 ## 10. Contact
 
-For privacy questions or requests, write to: **[insert public email address]**.
+For privacy questions or requests, write to: **dedio7@gmail.com**.

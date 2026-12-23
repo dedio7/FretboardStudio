@@ -42,9 +42,10 @@ class UiStrings(private val language: UiLanguage) {
     val circleMinor get() = if (language == UiLanguage.ITALIAN) "Minore" else "Minor"
     val circleMajorHint get() = if (language == UiLanguage.ITALIAN) "Maggiore (esterno)" else "Major (outer)"
     val circleMinorHint get() = if (language == UiLanguage.ITALIAN) "Minore (interno)" else "Minor (inner)"
+    val circleDualSignature get() = if (language == UiLanguage.ITALIAN) "6 diesis / 6 bemolli" else "6 sharps / 6 flats"
     fun circleKeySignature(count: Int, sharp: Boolean): String = if (language == UiLanguage.ITALIAN) {
         if (count == 0) "Senza alterazioni"
-        else if (sharp) "$count diesis" else "$count bemolle${if (count == 1) "" else "i"}"
+        else if (sharp) "$count diesis" else if (count == 1) "1 bemolle" else "$count bemolli"
     } else {
         if (count == 0) "No accidentals"
         else "$count ${if (sharp) "sharp" else "flat"}${if (count == 1) "" else "s"}"

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.dedio.fretboardstudio.settings.SettingsRepository
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -39,7 +40,7 @@ class MainScreenTest {
   @Test
   fun leftHandedChoiceIsPersisted() {
     composeTestRule.onNodeWithText("Settings").performClick()
-    composeTestRule.onAllNodesWithText("LEFT-HANDED")[1].performClick()
+    composeTestRule.onAllNodesWithText("LEFT-HANDED")[1].performScrollTo().performClick()
     composeTestRule.waitForIdle()
 
     assertTrue(SettingsRepository.current().isLeftHanded)
@@ -61,5 +62,29 @@ class MainScreenTest {
     composeTestRule.onNodeWithText("Done").performClick()
 
     composeTestRule.onNodeWithText("E Natural Minor (Aeolian)").assertExists()
+  }
+
+  @Test
+  fun circleOfFifthsShowsCorrectFlatKeySignatures() {
+    composeTestRule.onNodeWithContentDescription("Circle of fifths").performClick()
+
+    composeTestRule.onNodeWithContentDescription("Db Major").performClick()
+    composeTestRule.onNodeWithText("5 flats").assertExists()
+    composeTestRule.onNodeWithContentDescription("Bb Minor").performClick()
+    composeTestRule.onNodeWithText("5 flats").assertExists()
+    composeTestRule.onNodeWithContentDescription("Ab Major").performClick()
+    composeTestRule.onNodeWithText("4 flats").assertExists()
+    composeTestRule.onNodeWithContentDescription("Eb Major").performClick()
+    composeTestRule.onNodeWithText("3 flats").assertExists()
+    composeTestRule.onNodeWithContentDescription("Bb Major").performClick()
+    composeTestRule.onNodeWithText("2 flats").assertExists()
+    composeTestRule.onNodeWithContentDescription("F Major").performClick()
+    composeTestRule.onNodeWithText("1 flat").assertExists()
+    composeTestRule.onNodeWithContentDescription("F# Major").performClick()
+    composeTestRule.onNodeWithText("6 sharps / 6 flats").assertExists()
+
+    composeTestRule.onNodeWithContentDescription("Db Major").performClick()
+    composeTestRule.onNodeWithText("Done").performClick()
+    composeTestRule.onNodeWithText("Db Major (Ionian)").assertExists()
   }
 }
