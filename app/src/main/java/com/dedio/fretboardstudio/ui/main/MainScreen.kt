@@ -1,5 +1,7 @@
 package com.dedio.fretboardstudio.ui.main
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -24,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -31,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -43,6 +47,14 @@ import com.dedio.fretboardstudio.ui.TriadViewModel
 import com.dedio.fretboardstudio.ui.components.CircleOfFifthsDialog
 import com.dedio.fretboardstudio.ui.components.SettingsDialog
 
+/**
+ * Neutral, voluntary support page opened in the browser. It never grants in-app features or
+ * entitlements, so the app remains fully free under Google Play's payments policy.
+ *
+ * TODO(PRIMA DEL RILASCIO): sostituire con l'URL della tua pagina Buy Me a Coffee / Ko-fi.
+ */
+private const val SUPPORT_URL = "https://buymeacoffee.com/"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
@@ -54,6 +66,7 @@ fun MainScreen(
     val metronomeState by metronomeViewModel.uiState.collectAsStateWithLifecycle()
     var activePanel by rememberSaveable { mutableStateOf(SidePanel.CONTROLS) }
     val strings = UiStrings(state.language)
+    val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
     // Never keep a click loop running while the app is in the background.
@@ -174,7 +187,14 @@ fun MainScreen(
                     onNotationChange = viewModel::setNotation,
                     onLanguageChange = viewModel::setLanguage,
                     onThemeChange = viewModel::setVisualTheme,
-                    onLeftHandedChange = viewModel::setLeftHanded
+                    onLeftHandedChange = viewModel::setLeftHanded,
+                    onSupportClick = {
+                        try {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, SUPPORT_URL.toUri()))
+                        } catch (_: ActivityNotFoundException) {
+                            // Nessun browser disponibile: l'app resta comunque utilizzabile.
+                        }
+                    },
                 ) { viewModel.openSettingsDialog(open = false) }
             }
 

@@ -37,6 +37,14 @@ class MainScreenTest {
   }
 
   @Test
+  fun settingsDialogExposesVoluntarySupportButton() {
+    composeTestRule.onNodeWithText("Settings").performClick()
+
+    composeTestRule.onNodeWithText("SUPPORT THE DEVELOPER").assertExists()
+    composeTestRule.onNodeWithContentDescription("☕ Buy me a coffee").assertExists()
+  }
+
+  @Test
   fun leftHandedChoiceIsPersisted() {
     composeTestRule.onNodeWithText("Settings").performClick()
     composeTestRule.onAllNodesWithText("LEFT-HANDED")[1].performClick()

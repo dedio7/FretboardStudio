@@ -55,6 +55,7 @@ private fun SettingsDialogPreview() {
             onLanguageChange = {},
             onThemeChange = {},
             onLeftHandedChange = {},
+            onSupportClick = {},
             onDismiss = {}
         )
     }

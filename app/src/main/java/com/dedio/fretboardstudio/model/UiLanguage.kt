@@ -28,6 +28,14 @@ class UiStrings(private val language: UiLanguage) {
     val italianNotation get() = if (language == UiLanguage.ITALIAN) "Italiana / Latina (DO, RE, MI...)" else "Italian / Latin (DO, RE, MI...)"
     val englishNotation get() = if (language == UiLanguage.ITALIAN) "Anglosassone (C, D, E...)" else "English (C, D, E...)"
     val close get() = if (language == UiLanguage.ITALIAN) "Chiudi" else "Close"
+    val supportDeveloper get() = if (language == UiLanguage.ITALIAN) "SOSTIENI LO SVILUPPATORE" else "SUPPORT THE DEVELOPER"
+    val supportDescription get() =
+        if (language == UiLanguage.ITALIAN) {
+            "Se l’app ti è utile, puoi offrirmi un caffè. È volontario e non sblocca alcuna funzionalità."
+        } else {
+            "If the app is useful to you, you can buy me a coffee. It is voluntary and unlocks no features."
+        }
+    val supportAction get() = if (language == UiLanguage.ITALIAN) "☕ Offrimi un caffè" else "☕ Buy me a coffee"
     val circleOfFifths get() = if (language == UiLanguage.ITALIAN) "Circolo delle quinti" else "Circle of fifths"
     val circleOfFifthsDescription get() =
         if (language == UiLanguage.ITALIAN) {

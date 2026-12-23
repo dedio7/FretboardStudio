@@ -19,6 +19,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,6 +41,7 @@ fun SettingsDialog(
     onLanguageChange: (UiLanguage) -> Unit,
     onThemeChange: (VisualTheme) -> Unit,
     onLeftHandedChange: (Boolean) -> Unit,
+    onSupportClick: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val strings = UiStrings(currentLanguage)
@@ -135,6 +140,26 @@ fun SettingsDialog(
                             color = Color.Gray
                         )
                     }
+                }
+
+                HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                SettingsSectionTitle(strings.supportDeveloper)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onSupportClick)
+                        .semantics(mergeDescendants = true) {
+                            contentDescription = strings.supportAction
+                            role = Role.Button
+                        }
+                        .padding(vertical = 4.dp)
+                ) {
+                    Text(strings.supportAction, fontWeight = FontWeight.Bold)
+                    Text(
+                        strings.supportDescription,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray
+                    )
                 }
             }
         },
