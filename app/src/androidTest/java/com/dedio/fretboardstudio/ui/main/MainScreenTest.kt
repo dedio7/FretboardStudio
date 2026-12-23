@@ -2,6 +2,7 @@ package com.dedio.fretboardstudio.ui.main
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -40,8 +41,8 @@ class MainScreenTest {
   fun settingsDialogExposesVoluntarySupportButton() {
     composeTestRule.onNodeWithText("Settings").performClick()
 
-    composeTestRule.onNodeWithText("SUPPORT THE DEVELOPER").assertExists()
-    composeTestRule.onNodeWithContentDescription("☕ Buy me a coffee").assertExists()
+    composeTestRule.onNodeWithText("SUPPORT THE DEVELOPER").assertIsDisplayed()
+    composeTestRule.onNodeWithContentDescription("☕ Buy me a coffee").assertIsDisplayed()
   }
 
   @Test

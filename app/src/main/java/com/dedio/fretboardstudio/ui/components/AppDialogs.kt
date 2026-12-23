@@ -19,11 +19,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dedio.fretboardstudio.model.NoteNotation
@@ -65,7 +65,7 @@ fun SettingsDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onThemeChange(theme) }
-                            .padding(vertical = 4.dp),
+                            .padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
@@ -80,14 +80,14 @@ fun SettingsDialog(
                     }
                 }
 
-                HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 SettingsSectionTitle(strings.appLanguage)
                 UiLanguage.entries.forEach { language ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onLanguageChange(language) }
-                            .padding(vertical = 4.dp),
+                            .padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
@@ -99,14 +99,14 @@ fun SettingsDialog(
                     }
                 }
 
-                HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 SettingsSectionTitle(strings.noteNotation)
                 NoteNotation.entries.forEach { notation ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onNotationChange(notation) }
-                            .padding(vertical = 4.dp),
+                            .padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
@@ -121,7 +121,7 @@ fun SettingsDialog(
                     }
                 }
 
-                HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 SettingsSectionTitle(strings.leftHanded)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -142,7 +142,7 @@ fun SettingsDialog(
                     }
                 }
 
-                HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 SettingsSectionTitle(strings.supportDeveloper)
                 Column(
                     modifier = Modifier
@@ -180,5 +180,5 @@ private fun SettingsSectionTitle(text: String) {
             fontWeight = FontWeight.Bold
         )
     )
-    Spacer(Modifier.padding(bottom = 4.dp))
+    Spacer(Modifier.padding(bottom = 2.dp))
 }

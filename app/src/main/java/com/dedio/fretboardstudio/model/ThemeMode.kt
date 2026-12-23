@@ -14,7 +14,7 @@ enum class VisualTheme(
 ) {
     DEFAULT(
         title = "Fretboard Studio",
-        description = "Studio scuro con ciano, oro caldo e magenta",
+        description = "Scuro, ciano, oro caldo e magenta",
         primaryColor = Color(0xFF00D7E8),
         secondaryColor = Color(0xFFFFC44D),
         tertiaryColor = Color(0xFFE85C9E),
@@ -24,7 +24,7 @@ enum class VisualTheme(
     ),
     NEON(
         title = "Cyber Neon",
-        description = "Contrasto cyberpunk con violetto, lime e rosa elettrico",
+        description = "Violetto, lime e rosa elettrico",
         primaryColor = Color(0xFFB967FF),
         secondaryColor = Color(0xFFB8FF2C),
         tertiaryColor = Color(0xFFFF2E88),
@@ -34,7 +34,7 @@ enum class VisualTheme(
     ),
     PLAYFUL(
         title = "Playful",
-        description = "Crema, mirtillo, mango e menta con manico color legno di ciliegio",
+        description = "Crema, mirtillo, mango e ciliegio",
         primaryColor = Color(0xFF5636B5),
         secondaryColor = Color(0xFFE58A35),
         tertiaryColor = Color(0xFF16877D),
@@ -44,7 +44,7 @@ enum class VisualTheme(
     ),
     VIBRANT(
         title = "Vibrant Pop",
-        description = "Corallo, turchese e giallo su uno sfondo blu notte",
+        description = "Corallo, turchese e blu notte",
         primaryColor = Color(0xFFFF5C8A),
         secondaryColor = Color(0xFFFFD166),
         tertiaryColor = Color(0xFF42E2B8),

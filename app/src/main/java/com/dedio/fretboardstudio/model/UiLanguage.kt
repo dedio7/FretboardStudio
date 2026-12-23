@@ -181,9 +181,9 @@ class UiStrings(private val language: UiLanguage) {
 
     fun themeDescription(theme: VisualTheme) =
         if (language == UiLanguage.ITALIAN) theme.description else when (theme) {
-            VisualTheme.DEFAULT -> "A dark studio with cyan, warm gold, and magenta"
-            VisualTheme.NEON -> "Cyberpunk contrast with violet, lime, and electric pink"
-            VisualTheme.PLAYFUL -> "Cream, berry, mango, and mint with a cherrywood fretboard"
-            VisualTheme.VIBRANT -> "Coral, turquoise, and yellow over midnight blue"
+            VisualTheme.DEFAULT -> "Dark studio, cyan, gold & magenta"
+            VisualTheme.NEON -> "Violet, lime & electric pink"
+            VisualTheme.PLAYFUL -> "Cream, berry, mango & cherrywood"
+            VisualTheme.VIBRANT -> "Coral, turquoise & midnight blue"
         }
 }
