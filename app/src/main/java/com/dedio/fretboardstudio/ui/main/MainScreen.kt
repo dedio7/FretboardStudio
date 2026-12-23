@@ -50,10 +50,8 @@ import com.dedio.fretboardstudio.ui.components.SettingsDialog
 /**
  * Neutral, voluntary support page opened in the browser. It never grants in-app features or
  * entitlements, so the app remains fully free under Google Play's payments policy.
- *
- * TODO(PRIMA DEL RILASCIO): sostituire con l'URL della tua pagina Buy Me a Coffee / Ko-fi.
  */
-private const val SUPPORT_URL = "https://buymeacoffee.com/"
+private const val SUPPORT_URL = "https://buymeacoffee.com/dedio78"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
