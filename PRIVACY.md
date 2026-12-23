@@ -1,6 +1,6 @@
 # Informativa sulla privacy — Fretboard Studio
 
-**Ultimo aggiornamento: 22 dicembre 2026**
+**Ultimo aggiornamento: 23 dicembre 2026**
 
 Fretboard Studio (`com.dedio.fretboardstudio`) è un'applicazione per lo studio della teoria musicale applicata alla chitarra. La presente informativa spiega come l'app tratta i dati personali.
 
@@ -41,6 +41,8 @@ L'app non integra:
 - sistemi di autenticazione esterni;
 - tracker o SDK di profilazione.
 
+Dalle impostazioni è disponibile un **link di supporto volontario** che apre nel browser la pagina esterna Buy Me a Coffee (`https://buymeacoffee.com/dedio78`). L'app non elabora pagamenti, non raccoglie dati di pagamento e non riceve informazioni da quella pagina: l'eventuale donazione è gestita interamente dalla piattaforma esterna secondo la propria informativa sulla privacy. Il link non sblocca alcuna funzionalità dell'app.
+
 ## 5. Dati salvati sul dispositivo
 
 L'app salva sul dispositivo, nelle `SharedPreferences` private dell'applicazione:
@@ -56,7 +58,7 @@ Il backup automatico di Android e il trasferimento dispositivo-dispositivo sono 
 
 ## 6. Autorizzazioni Android
 
-L'app **non richiede alcuna autorizzazione Android** (`uses-permission`). Non necessita di connessione Internet e funziona offline.
+L'app **non richiede alcuna autorizzazione Android** (`uses-permission`). Non necessita di connessione Internet e funziona offline: l'unica azione che può portare fuori dall'app è l'apertura del browser sul link di supporto volontario, solo se l'utente la tocca esplicitamente.
 
 ## 7. Minori
 
@@ -64,7 +66,7 @@ L'app non è rivolta a bambini di età inferiore ai 13 anni e non raccoglie cons
 
 ## 8. Cookie e tecnologie simili
 
-L'app non utilizza cookie, pixel o tecnologie simili, perché non include contenuti web né servizi remoti.
+L'app non utilizza cookie, pixel o tecnologie simili, perché non include contenuti web né servizi remoti. L'eventuale pagina di donazione viene aperta nel browser di sistema, al di fuori dell'app.
 
 ## 9. Modifiche a questa informativa
 
@@ -78,7 +80,7 @@ Per domande o richieste relative alla privacy, scrivi a: **dedio7@gmail.com**.
 
 # English version — Privacy Policy
 
-**Last updated: 22 December 2026**
+**Last updated: 23 December 2026**
 
 Fretboard Studio (`com.dedio.fretboardstudio`) is a music-theory app for guitar players. This policy explains how the app handles personal data.
 
@@ -119,6 +121,8 @@ The app does not include:
 - external authentication providers;
 - tracking or profiling SDKs.
 
+Settings include a **voluntary support link** that opens the external Buy Me a Coffee page (`https://buymeacoffee.com/dedio78`) in the browser. The app does not process payments, does not collect payment data and receives no information from that page: any donation is handled entirely by the external platform under its own privacy policy. The link does not unlock any app feature.
+
 ## 5. Data stored on the device
 
 The app stores on the device, in its private `SharedPreferences`:
@@ -134,7 +138,7 @@ Android Auto Backup and device-to-device transfer are disabled through dedicated
 
 ## 6. Android permissions
 
-The app **requests no Android permissions** (`uses-permission`). It does not need an Internet connection and works offline.
+The app **requests no Android permissions** (`uses-permission`). It does not need an Internet connection and works offline: the only action that can leave the app is opening the browser on the voluntary support link, and only if the user explicitly taps it.
 
 ## 7. Children
 
@@ -142,7 +146,7 @@ The app is not directed at children under 13 and does not knowingly collect data
 
 ## 8. Cookies and similar technologies
 
-The app does not use cookies, pixels or similar technologies because it contains no web content or remote services.
+The app does not use cookies, pixels or similar technologies because it contains no web content or remote services. Any donation page is opened in the system browser, outside the app.
 
 ## 9. Changes to this policy
 
